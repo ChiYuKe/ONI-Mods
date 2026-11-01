@@ -1,5 +1,6 @@
 param(
-    [string] $GameManagedDir = 'D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed'
+    [string] $GameManagedDir = 'D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed',
+    [string] $ModAssembly = (Join-Path $env:USERPROFILE 'Documents\Klei\OxygenNotIncluded\mods\Dev\StorageNetworkTrading\StorageNetworkTrading.dll')
 )
 $ErrorActionPreference = 'Stop'
 foreach ($file in Get-ChildItem -LiteralPath $GameManagedDir -Filter 'UnityEngine.*.dll') {
@@ -9,7 +10,7 @@ foreach ($file in @('Unity.TextMeshPro.dll','Assembly-CSharp-firstpass.dll','Ass
     [void][Reflection.Assembly]::LoadFrom((Join-Path $GameManagedDir $file))
 }
 $basePath = Join-Path $PSScriptRoot '..\StorageNetwork\bin\Release\StorageNetwork.dll'
-$addonPath = Join-Path $PSScriptRoot '..\StorageNetworkTrading\bin\Release\StorageNetworkTrading.dll'
+$addonPath = $ModAssembly
 $base = [Reflection.Assembly]::LoadFrom((Resolve-Path $basePath).Path)
 $addon = [Reflection.Assembly]::LoadFrom((Resolve-Path $addonPath).Path)
 if (@($base.GetTypes() | Where-Object { $_.Namespace -eq 'StorageNetwork.Trading' }).Count) { throw 'Trading types remain in prerequisite.' }

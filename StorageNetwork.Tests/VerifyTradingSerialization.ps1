@@ -268,8 +268,100 @@ if ($compactRestored.History['Iron'][0].Buy -ne [decimal]8.75 -or
     throw 'Canonical price history aliases were not restored after compact serialization.'
 }
 $stateType = $assembly.GetType('StorageNetwork.Trading.StorageNetworkTradingState', $true)
+$formerChartPoint = [Newtonsoft.Json.JsonConvert]::DeserializeObject(
+    '{"Cycle":21,"Buy":8.75,"Sell":7.5,"BuyCandle":{"Open":8,"High":9,"Low":7,"Close":8.75},"SellCandle":{"Open":7,"High":8,"Low":6,"Close":7.5}}', $pointType)
+if ($formerChartPoint.Cycle -ne 21 -or $formerChartPoint.Buy -ne 8.75 -or $formerChartPoint.Sell -ne 7.5 -or
+    [Newtonsoft.Json.JsonConvert]::SerializeObject($formerChartPoint).Contains('Candle')) {
+    throw 'Removing the optional chart format must retain saved line prices and discard unused chart fields.'
+}
 $field = $stateType.GetField('marketJson', [Reflection.BindingFlags]'Instance,NonPublic')
 if (-not $field -or -not $field.IsDefined([KSerialization.Serialize], $true)) {
     throw 'Trading state is not marked for game save serialization.'
 }
-Write-Output 'Trading JSON round trip and game save field checks passed against the actual mod assembly.'
+$ordinaryMarket = [Activator]::CreateInstance($marketType)
+$ordinary = [Activator]::CreateInstance($supplierType)
+$ordinary.Id = 900
+$ordinary.Name = 'Returning ordinary merchant'
+$ordinary.Specialty = 'Gas'
+$ordinary.Appearance = $appearance
+$ordinary.Relationship = [Activator]::CreateInstance($memoryType)
+$ordinary.Relationship.Affection = [decimal]73.25
+$ordinary.Relationship.SuccessfulTrades = 12
+$ordinary.Departure = 30
+$registerMerchant = $marketType.GetMethod('RegisterMerchant', [Reflection.BindingFlags]'Instance,NonPublic')
+$registerMerchant.Invoke($ordinaryMarket, @($ordinary)) | Out-Null
+$ordinaryJson = [Newtonsoft.Json.JsonConvert]::SerializeObject($ordinaryMarket)
+$ordinaryRestored = [Newtonsoft.Json.JsonConvert]::DeserializeObject($ordinaryJson, $marketType)
+$profile = $ordinaryRestored.MerchantProfiles['visitor:900']
+if ($ordinaryRestored.Suppliers.Count -ne 0 -or $profile.Name -ne $ordinary.Name -or
+    $profile.Appearance.Hair -ne $appearance.Hair -or $profile.Relationship.Affection -ne [decimal]73.25 -or
+    $profile.Relationship.SuccessfulTrades -ne 12 -or $profile.IdentitySeed -ne 900 -or $profile.LastDeparture -ne 30) {
+    throw 'An ordinary merchant archive lost its persistent identity or affection after leaving and saving.'
+}
+$ordinaryMarket.NextInvitationCycle = 37.25
+$ordinaryMarket.MerchantProfiles['visitor:900'].HasVisited = $true
+$invitedVoyage = [Activator]::CreateInstance($assembly.GetType('StorageNetwork.Trading.TradingVoyage', $true))
+$invitedVoyage.Visitor = $ordinary
+$ordinary.PremiumInvited = $true
+$ordinary.PremiumQuotaBoosted = $true
+$invitedVoyage.Invited = $true
+$invitedVoyage.Start = 30.25
+$invitedVoyage.Arrival = 31.25
+$invitedVoyage.InvitationPaid = [decimal]60000
+$invitedVoyage.InvitationCooldownEnd = 37.25
+$ordinaryMarket.Voyages.Add($invitedVoyage)
+$invitationRestored = [Newtonsoft.Json.JsonConvert]::DeserializeObject(
+    [Newtonsoft.Json.JsonConvert]::SerializeObject($ordinaryMarket), $marketType)
+if ($invitationRestored.NextInvitationCycle -ne 37.25 -or
+    $invitationRestored.MerchantProfiles['visitor:900'].HasVisited -ne $true -or
+    -not $invitationRestored.Voyages[0].Invited -or -not $invitationRestored.Voyages[0].Visitor.PremiumInvited -or
+    -not $invitationRestored.Voyages[0].Visitor.PremiumQuotaBoosted -or
+    $invitationRestored.Voyages[0].InvitationPaid -ne 60000 -or $invitationRestored.Voyages[0].InvitationCooldownEnd -ne 37.25 -or
+    $invitationRestored.Voyages[0].Arrival -ne 31.25 -or
+    $legacy.NextInvitationCycle -ne 0) {
+    throw 'Invitation priority, known merchant state or fractional cooldown changed during the game JSON round trip.'
+}
+$investmentMarket = [Newtonsoft.Json.JsonConvert]::DeserializeObject(
+    '{"Balance":50000,"MerchantProfiles":{"visitor:invest":{"Id":"visitor:invest","Name":"Investor merchant","Specialty":"Metal","IdentitySeed":52,"HasVisited":true}}}', $marketType)
+$investmentGoodType = $assembly.GetType('StorageNetwork.Trading.TradingGood', $true)
+$investmentGood = [Activator]::CreateInstance($investmentGoodType)
+$investmentGood.Id = 'Iron'
+$investmentGood.Name = 'Iron'
+$investmentGood.Category = 'Metal'
+$investmentGood.BasePrice = [decimal]100
+$investmentGoods = [Array]::CreateInstance($investmentGoodType, 1)
+$investmentGoods[0] = $investmentGood
+$investmentQuoteMethod = $marketType.GetMethod('BuildInvestmentQuote', [Reflection.BindingFlags]'Instance,NonPublic')
+$investmentQuote = $investmentQuoteMethod.Invoke($investmentMarket,
+    [object[]]@('visitor:invest', [decimal]10000, [int]0, [int]1, [double]10.25, $investmentGoods, $null))
+$investmentStartMethod = $marketType.GetMethod('StartInvestment', [Reflection.BindingFlags]'Instance,NonPublic')
+if (-not $investmentStartMethod.Invoke($investmentMarket,
+        [object[]]@($investmentQuote, [int]1, [double]10.25, $investmentGoods, $null))) {
+    throw 'Cannot start the actual-assembly investment save fixture.'
+}
+$investmentSaved = [Newtonsoft.Json.JsonConvert]::SerializeObject($investmentMarket)
+$investmentRestored = [Newtonsoft.Json.JsonConvert]::DeserializeObject($investmentSaved, $marketType)
+if ($investmentRestored.Balance -ne 40000 -or $investmentRestored.NextInvestmentId -ne 2 -or
+    $investmentRestored.Investments[0].Due -ne 17.25 -or
+    $investmentRestored.Investments[0].EventRoll -ne $investmentMarket.Investments[0].EventRoll -or
+    $investmentRestored.Investments[0].Cargo[0].PurchasePrice -ne $investmentQuote.Cargo[0].PurchasePrice -or
+    $investmentRestored.Investments[0].Reserve -ne $investmentQuote.Reserve -or
+    $investmentRestored.Investments[0].Valuations.Count -ne 1 -or
+    $investmentRestored.Investments[0].Valuations[0].Cycle -ne 10 -or
+    $investmentRestored.Investments[0].Valuations[0].Buy -ne $investmentQuote.ExpectedReturn -or
+    $legacy.Investments.Count -ne 0 -or $legacy.NextInvestmentId -ne 1) {
+    throw 'Investment escrow, term, cargo, event or legacy defaults changed during the game JSON round trip.'
+}
+$investmentRefresh = $marketType.GetMethod('RefreshInvestments', [Reflection.BindingFlags]'Instance,NonPublic')
+$investmentRefresh.Invoke($investmentRestored, [object[]]@([double]17.25, $investmentGoods)) | Out-Null
+$investmentPaid = $investmentRestored.Balance
+$investmentSettled = [Newtonsoft.Json.JsonConvert]::DeserializeObject(
+    [Newtonsoft.Json.JsonConvert]::SerializeObject($investmentRestored), $marketType)
+$investmentRefresh.Invoke($investmentSettled, [object[]]@([double]50, $investmentGoods)) | Out-Null
+if ($investmentPaid -lt 48000 -or $investmentPaid -gt 51200 -or
+    -not $investmentSettled.Investments[0].Settled -or $investmentSettled.Balance -ne $investmentPaid -or
+    $investmentSettled.Investments[0].Valuations[$investmentSettled.Investments[0].Valuations.Count - 1].Buy -ne $investmentSettled.Investments[0].Returned -or
+    $investmentSettled.InvestmentCooldowns['visitor:invest'] -ne 24.25) {
+    throw 'Settled investments paid twice or lost their risk bounds and cooldown after saving.'
+}
+Write-Output 'Trading JSON round trip, permanent merchants, invitations, investments and game save field checks passed against the actual mod assembly.'

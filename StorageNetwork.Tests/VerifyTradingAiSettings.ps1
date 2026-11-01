@@ -3,7 +3,10 @@ param(
     [string] $ModAssembly = 'C:\Users\Administrator\Documents\Klei\OxygenNotIncluded\mods\Dev\StorageNetworkTrading\StorageNetworkTrading.dll'
 )
 $ErrorActionPreference = 'Stop'
-[void][Reflection.Assembly]::LoadFrom((Join-Path $GameManagedDir 'Newtonsoft.Json.dll'))
+# The save-patch postfix JIT needs the game assemblies when invoked through reflection.
+foreach ($dependency in @('UnityEngine.CoreModule.dll', 'Assembly-CSharp-firstpass.dll', 'Assembly-CSharp.dll', 'Newtonsoft.Json.dll')) {
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $GameManagedDir $dependency))
+}
 $assembly = [Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $ModAssembly).Path)
 $settingsType = $assembly.GetType('StorageNetwork.Trading.TradingAiSettings', $true)
 $storeType = $assembly.GetType('StorageNetwork.Trading.TradingAiSettingsStore', $true)

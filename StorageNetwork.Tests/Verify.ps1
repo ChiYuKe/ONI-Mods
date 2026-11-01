@@ -4,6 +4,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Verifiers load game and mod assemblies via reflection. Assembly caches are
+# per-process, so same-identity DLLs loaded by one script break another
+# script's LoadFrom ("Assembly with same name is already loaded"). Run every
+# verifier in its own child pwsh to keep those sessions independent.
+function Invoke-Verifier {
+    param([string] $Path, [string[]] $Arguments = @())
+    & pwsh -NoProfile -ExecutionPolicy Bypass -File $Path @Arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "StorageNetwork verifier failed: $Path (exit code $LASTEXITCODE)."
+    }
+}
+
 if ($PSVersionTable.PSEdition -ne 'Core') {
     $pwsh = Get-Command pwsh -ErrorAction Stop
     & $pwsh.Source -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath `
@@ -20,6 +32,14 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "StorageNetwork Release build failed with exit code $LASTEXITCODE."
     }
+    $tradingAssembly = (& dotnet msbuild 'StorageNetworkTrading\StorageNetworkTrading.csproj' -nologo -p:Configuration=Release -getProperty:TargetPath).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $tradingAssembly)) {
+        throw 'Cannot resolve the compiled trading mod output.'
+    }
+    $storageAssembly = (& dotnet msbuild 'StorageNetwork\StorageNetwork.csproj' -nologo -p:Configuration=Release -getProperty:TargetPath).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $storageAssembly)) {
+        throw 'Cannot resolve the compiled storage network mod output.'
+    }
 
     & dotnet build 'StorageNetwork.Tests\StorageNetwork.Tests.csproj' -c Release --nologo
     if ($LASTEXITCODE -ne 0) {
@@ -31,36 +51,21 @@ try {
         throw "StorageNetwork deterministic tests failed with exit code $LASTEXITCODE."
     }
 
-    & (Join-Path $PSScriptRoot 'VerifyProfileComparison.ps1')
-    & (Join-Path $PSScriptRoot 'VerifyLogicMaterialSerialization.ps1') -GameManagedDir $GameManagedDir
-    & (Join-Path $PSScriptRoot 'VerifyTradingSerialization.ps1') -GameManagedDir $GameManagedDir
-    & (Join-Path $PSScriptRoot 'VerifyTradingModSplit.ps1') -GameManagedDir $GameManagedDir
-    $tradingAssembly = Join-Path $repositoryRoot 'StorageNetworkTrading\bin\Release\StorageNetworkTrading.dll'
-    & (Join-Path $PSScriptRoot 'VerifyTradingLocalization.ps1') -GameManagedDir $GameManagedDir -ModAssembly $tradingAssembly
-    & (Join-Path $PSScriptRoot 'VerifyTradingGroupChat.ps1') -GameManagedDir $GameManagedDir -ModAssembly $tradingAssembly
-    & (Join-Path $PSScriptRoot 'VerifyTradingAiSettings.ps1') -GameManagedDir $GameManagedDir -ModAssembly $tradingAssembly
-    & (Join-Path $PSScriptRoot 'VerifyHarmonyTargets.ps1') -GameManagedDir $GameManagedDir -ModAssembly $tradingAssembly
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyProfileComparison.ps1')
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyLogicMaterialSerialization.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $storageAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyTradingSerialization.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyTradingModSplit.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyTradingLocalization.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyTradingGroupChat.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyTradingAiSettings.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyHarmonyTargets.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $tradingAssembly)
 
-    & (Join-Path $PSScriptRoot 'VerifyStaticPerformance.ps1') `
-        -RepositoryRoot $repositoryRoot
-    if ($LASTEXITCODE -ne 0) {
-        throw "StorageNetwork static performance verification failed with exit code $LASTEXITCODE."
-    }
-
-    & (Join-Path $PSScriptRoot 'VerifyPublicApi.ps1') `
-        -GameManagedDir $GameManagedDir `
-        -ModAssembly (Join-Path $repositoryRoot 'StorageNetwork\bin\Release\StorageNetwork.dll') `
-        -Baseline (Join-Path $PSScriptRoot 'PublicApiBaseline.txt')
-    if ($LASTEXITCODE -ne 0) {
-        throw "StorageNetwork public API verification failed with exit code $LASTEXITCODE."
-    }
-
-    & (Join-Path $PSScriptRoot 'VerifyHarmonyTargets.ps1') `
-        -GameManagedDir $GameManagedDir `
-        -ModAssembly (Join-Path $repositoryRoot 'StorageNetwork\bin\Release\StorageNetwork.dll')
-    if ($LASTEXITCODE -ne 0) {
-        throw "StorageNetwork Harmony verification failed with exit code $LASTEXITCODE."
-    }
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyStaticPerformance.ps1') @('-RepositoryRoot', $repositoryRoot)
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyPublicApi.ps1') @(
+        '-GameManagedDir', $GameManagedDir,
+        '-ModAssembly', $storageAssembly,
+        '-Baseline', (Join-Path $PSScriptRoot 'PublicApiBaseline.txt'))
+    Invoke-Verifier (Join-Path $PSScriptRoot 'VerifyHarmonyTargets.ps1') @('-GameManagedDir', $GameManagedDir, '-ModAssembly', $storageAssembly)
 
     & git -c core.safecrlf=false diff --check -- `
         'StorageNetwork' `

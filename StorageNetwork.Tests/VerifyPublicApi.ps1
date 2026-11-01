@@ -1,6 +1,6 @@
 param(
     [string] $GameManagedDir = 'D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed',
-    [string] $ModAssembly = (Join-Path $PSScriptRoot '..\StorageNetwork\bin\Release\StorageNetwork.dll'),
+    [string] $ModAssembly = (Join-Path $env:USERPROFILE 'Documents\Klei\OxygenNotIncluded\mods\Dev\StorageNetwork\StorageNetwork.dll'),
     [string] $Baseline = (Join-Path $PSScriptRoot 'PublicApiBaseline.txt'),
     [switch] $PrintCurrent
 )
