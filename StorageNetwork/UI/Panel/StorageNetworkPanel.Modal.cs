@@ -43,8 +43,9 @@ namespace StorageNetwork.UI
                 return;
             }
 
+            float sourceMass = GetStoredItemsMass(items);
             List<Storage> targets = StorageNetworkStorageRules.GetNetworkStorageTargets(source)
-                .Where(storage => storage.RemainingCapacity() > PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)
+                .Where(storage => TryGetManualTransferAmount(source, items[0], sourceMass, storage, out _, out _))
                 .ToList();
             targets.Sort(StorageNetworkTextFormatting.CompareStorageDisplayNames);
 
@@ -57,12 +58,13 @@ namespace StorageNetwork.UI
             }
 
             string itemName = StorageNetworkStorageDisplay.GetStoredItemName(items[0]);
-            float sourceMass = GetStoredItemsMass(items);
-
             void ShowTransferAmountDialog(Storage destination)
             {
-                float remainingCapacity = Mathf.Max(0f, destination.RemainingCapacity());
-                float maxTransfer = Mathf.Min(sourceMass, remainingCapacity);
+                if (!TryGetManualTransferAmount(source, itemKey, destination, out float maxTransfer, out string reason))
+                {
+                    ShowMessageDialog(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_ITEM_TITLE), reason);
+                    return;
+                }
                 string details = string.Format(
                     Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TARGET_CAPACITY_DETAILS),
                     GameUtil.GetFormattedMass(destination.MassStored()),
@@ -157,14 +159,33 @@ namespace StorageNetwork.UI
             AddModalButton(footer.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIRM), 90f, CloseModal);
         }
 
-        private GameObject CreateModalFrame(string title, float width, float height, out GameObject body)
+        private GameObject CreateModalOverlay()
         {
             GameObject overlay = new GameObject("ModalOverlay");
             overlay.transform.SetParent(transform, false);
             RectTransform overlayRect = overlay.AddComponent<RectTransform>();
             Stretch(overlayRect, 0f, 0f);
+
+            // The order and detail windows are siblings of this panel on the game
+            // canvas. Sibling order inside the panel alone cannot cover them.
+            // Keep ownership here, but render and raycast the modal above that canvas.
+            Canvas parentCanvas = GetComponentInParent<Canvas>();
+            while (parentCanvas != null && !parentCanvas.isRootCanvas && !parentCanvas.overrideSorting)
+                parentCanvas = parentCanvas.transform.parent.GetComponentInParent<Canvas>();
+            Canvas modalCanvas = overlay.AddComponent<Canvas>();
+            modalCanvas.overrideSorting = true;
+            modalCanvas.sortingLayerID = parentCanvas != null ? parentCanvas.sortingLayerID : 0;
+            modalCanvas.sortingOrder = parentCanvas != null ? parentCanvas.sortingOrder + 1 : 1;
+            overlay.AddComponent<GraphicRaycaster>();
             Image overlayImage = overlay.AddComponent<Image>();
             overlayImage.color = new Color(0f, 0f, 0f, 0.34f);
+            overlay.transform.SetAsLastSibling();
+            return overlay;
+        }
+
+        private GameObject CreateModalFrame(string title, float width, float height, out GameObject body)
+        {
+            GameObject overlay = CreateModalOverlay();
 
             GameObject dialog = CreateBox("Dialog", overlay.transform, new Color(0.22f, 0.24f, 0.28f, 0.98f));
             ApplyThinBoxSprite(dialog.GetComponent<Image>());

@@ -157,16 +157,13 @@ namespace StorageNetwork.UI
                                           (expandedGeysers.TryGetValue(info.Geyser, out bool isGeyserExpanded)
                                               ? isGeyserExpanded
                                               : !string.IsNullOrEmpty(mainSearchText));
-                    bool selected = storage != null && selectedItemStorage == storage;
                     bool nonMatchingExpanded = storage != null && expandedNonMatchingStorages.Contains(storage);
                     return string.Format(
-                        "{0}:{1}:{2}:{3}:{4}:{5}:{6}",
+                        "{0}:{1}:{2}:{3}:{4}",
                         instanceId,
                         info?.Name ?? string.Empty,
                         expanded,
                         geyserExpanded,
-                        selected,
-                        selected ? selectedItemKey ?? string.Empty : string.Empty,
                         nonMatchingExpanded);
                 }));
             string typeKey = storages.Count > 0

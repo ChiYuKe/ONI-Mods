@@ -87,12 +87,15 @@ namespace StorageNetwork.UI
             string itemKey,
             GameObject row,
             TextMeshProUGUI mass,
-            TextMeshProUGUI temperature)
+            TextMeshProUGUI temperature,
+            KImage background,
+            CanvasGroup actions)
         {
             if (storage != null && !string.IsNullOrEmpty(itemKey) && row != null && mass != null)
             {
-                liveStoredItemRows[new StorageItemLiveKey(storage, itemKey)] =
-                    new StoredItemLiveView(row, mass, temperature);
+                StoredItemLiveView view = new StoredItemLiveView(row, mass, temperature, background, actions);
+                liveStoredItemRows[new StorageItemLiveKey(storage, itemKey)] = view;
+                UpdateStoredItemSelection(view, selectedItemStorage == storage && selectedItemKey == itemKey);
             }
         }
 
@@ -1026,6 +1029,11 @@ namespace StorageNetwork.UI
                 {
                     deadStoredItemLiveRows.Add(pair.Key);
                 }
+                else
+                {
+                    UpdateStoredItemSelection(pair.Value,
+                        selectedItemStorage == pair.Key.Storage && selectedItemKey == pair.Key.ItemKey);
+                }
             }
 
             foreach (StorageItemLiveKey key in deadStoredItemLiveRows)
@@ -1248,16 +1256,21 @@ namespace StorageNetwork.UI
 
         private sealed class StoredItemLiveView
         {
-            public StoredItemLiveView(GameObject row, TextMeshProUGUI mass, TextMeshProUGUI temperature)
+            public StoredItemLiveView(GameObject row, TextMeshProUGUI mass, TextMeshProUGUI temperature, KImage background, CanvasGroup actions)
             {
                 Row = row;
                 Mass = mass;
                 Temperature = temperature;
+                Background = background;
+                Actions = actions;
             }
 
             public GameObject Row { get; }
             public TextMeshProUGUI Mass { get; }
             public TextMeshProUGUI Temperature { get; }
+            public KImage Background { get; }
+            public CanvasGroup Actions { get; }
+            public bool? LastSelected { get; set; }
             public int LastMassFingerprint { get; set; } = int.MinValue;
             public int LastTemperatureFingerprint { get; set; } = int.MinValue;
         }

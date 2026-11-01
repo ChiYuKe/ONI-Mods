@@ -303,6 +303,12 @@ namespace StorageNetwork.Services
                    AnyTagAcceptedByStorageFilter(target.storageFilters, matchTags));
         }
 
+        internal static bool CanManuallyStoreItem(Storage target, GameObject item)
+        {
+            return target != null && item != null &&
+                   IsStorageAccepting(target, StorageItemUtility.GetStorageMatchTagsNonAlloc(item));
+        }
+
         private static bool IsStorageAccepting(Storage target, StorageItemUtility.StorageMatchTags matchTags)
         {
             if (AcceptsByElementStateWithoutFilterUi(target, matchTags))

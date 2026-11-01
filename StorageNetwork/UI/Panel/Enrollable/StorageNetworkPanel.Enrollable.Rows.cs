@@ -29,6 +29,9 @@ namespace StorageNetwork.UI
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
+            GameObject selectionButton = CreateGameButton("SelectEnrollment", row.transform, "[ ]", () => ToggleEnrollmentSelection(enrollment));
+            selectionButton.AddComponent<LayoutElement>().preferredWidth = 32f;
+
             TextMeshProUGUI name = CreateText("Name", row.transform, enrollment.gameObject.GetProperName(), 12, TextAlignmentOptions.MidlineLeft);
             name.color = new Color(0.12f, 0.13f, 0.12f, 1f);
             name.fontStyle = FontStyles.Bold;
@@ -89,6 +92,7 @@ namespace StorageNetwork.UI
             actionLayout.preferredWidth = 92f;
             actionLayout.preferredHeight = 22f;
             EnrollableBuildingRowView view = row.AddComponent<EnrollableBuildingRowView>();
+            view.SelectionLabel = selectionButton.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             view.Configure(
                 enrollment,
                 storage,
@@ -219,9 +223,10 @@ namespace StorageNetwork.UI
                     enrollableStorageLiveViews[index],
                     false);
             }
+            UpdateEnrollmentBatchBar();
         }
 
-        private static void UpdateEnrollableBuildingRowLive(
+        private void UpdateEnrollableBuildingRowLive(
             EnrollableBuildingRowView view,
             bool force)
         {
@@ -231,6 +236,7 @@ namespace StorageNetwork.UI
             }
 
             bool included = view.Enrollment.IncludedInSceneNetwork;
+            SetTextIfChanged(view.SelectionLabel, selectedEnrollments.Contains(view.Enrollment) ? "[x]" : "[ ]");
             bool studied = view.Studyable == null || view.Studyable.Studied;
             float stored = view.Storage != null ? view.Storage.MassStored() : 0f;
             float capacity = view.Storage != null ? view.Storage.Capacity() : 0f;
@@ -299,6 +305,7 @@ namespace StorageNetwork.UI
 
         private sealed class EnrollableBuildingRowView : MonoBehaviour
         {
+            public TextMeshProUGUI SelectionLabel { get; set; }
             public StorageNetworkEnrollment Enrollment { get; private set; }
 
             public Storage Storage { get; private set; }

@@ -118,6 +118,12 @@ namespace StorageNetwork.Components
         /// </summary>
         public void SetIncludedInSceneNetwork(bool included)
         {
+            SetIncludedInSceneNetwork(included, true);
+        }
+
+        // Batch UI operations refresh the panel and play feedback once after all mutations.
+        internal void SetIncludedInSceneNetwork(bool included, bool refreshPanel)
+        {
             if (IncludedInSceneNetwork == included)
             {
                 return;
@@ -132,6 +138,7 @@ namespace StorageNetwork.Components
 
             RefreshGeyserEmitterRegistration();
             RefreshConnectedStatus();
+            if (!refreshPanel) return;
             KMonoBehaviour.PlaySound(GlobalAssets.GetSound("HUD_Click", false));
 
             if (StorageNetwork.UI.StorageNetworkPanel.IsOpen())

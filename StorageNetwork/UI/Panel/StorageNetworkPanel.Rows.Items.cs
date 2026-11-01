@@ -38,12 +38,7 @@ namespace StorageNetwork.UI
             rowButton.bgImage = background;
             rowButton.additionalKImages = new KImage[0];
             rowButton.soundPlayer = new ButtonSoundPlayer();
-            rowButton.onClick += () =>
-            {
-                selectedItemStorage = storage;
-                selectedItemKey = itemKey;
-                RefreshStoragePanel(StoragePanelRefreshMode.Structure);
-            };
+            rowButton.onClick += () => SelectStoredItem(storage, itemKey);
 
             RegisterItemDragSource(row, storage, itemKey, itemName, representative);
 
@@ -79,18 +74,28 @@ namespace StorageNetwork.UI
             temperatureText.color = new Color(0.36f, 0.38f, 0.38f, 1f);
             temperatureText.textWrappingMode = TextWrappingModes.NoWrap;
             temperatureText.gameObject.AddComponent<LayoutElement>().preferredWidth = 262f;
-            RegisterStoredItemLiveView(storage, itemKey, row, massText, temperatureText);
-
-            if (selected)
+            // Keep the action slot in the layout even when unselected. Selection only
+            // changes visibility and input, so row dimensions never change on click.
+            GameObject actions = new GameObject("ItemActions", typeof(RectTransform));
+            actions.transform.SetParent(row.transform, false);
+            LayoutElement actionsSize = actions.AddComponent<LayoutElement>();
+            actionsSize.minWidth = actionsSize.preferredWidth = 122f;
+            actionsSize.minHeight = actionsSize.preferredHeight = 20f;
+            HorizontalLayoutGroup actionsLayout = actions.AddComponent<HorizontalLayoutGroup>();
+            actionsLayout.spacing = 6f;
+            actionsLayout.childControlWidth = actionsLayout.childControlHeight = true;
+            actionsLayout.childForceExpandWidth = false;
+            actionsLayout.childForceExpandHeight = true;
+            CanvasGroup actionsVisibility = actions.AddComponent<CanvasGroup>();
             {
-                GameObject transferButton = CreateGameButton("TransferButton", row.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER), () => ShowTransferDialog(storage, itemKey));
+                GameObject transferButton = CreateGameButton("TransferButton", actions.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER), () => ShowTransferDialog(storage, itemKey));
                 LayoutElement transferLayout = transferButton.AddComponent<LayoutElement>();
                 transferLayout.preferredWidth = 58f;
                 transferLayout.preferredHeight = 20f;
                 ToolTip transferTooltip = transferButton.AddComponent<ToolTip>();
                 transferTooltip.toolTip = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_TOOLTIP);
 
-                GameObject dropButton = CreateGameButton("DropButton", row.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DROP), () => ShowDropDialog(storage, itemKey));
+                GameObject dropButton = CreateGameButton("DropButton", actions.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DROP), () => ShowDropDialog(storage, itemKey));
                 LayoutElement dropLayout = dropButton.AddComponent<LayoutElement>();
                 dropLayout.preferredWidth = 58f;
                 dropLayout.preferredHeight = 20f;
@@ -98,7 +103,44 @@ namespace StorageNetwork.UI
                 tooltip.toolTip = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DROP_TOOLTIP);
             }
 
+            RegisterStoredItemLiveView(storage, itemKey, row, massText, temperatureText, background, actionsVisibility);
+
             return row;
+        }
+
+        private void SelectStoredItem(Storage storage, string itemKey)
+        {
+            if (selectedItemStorage == storage && selectedItemKey == itemKey) return;
+            Storage previousStorage = selectedItemStorage;
+            string previousItemKey = selectedItemKey;
+            selectedItemStorage = storage;
+            selectedItemKey = itemKey;
+            if (previousStorage != null && !string.IsNullOrEmpty(previousItemKey) &&
+                liveStoredItemRows.TryGetValue(new StorageItemLiveKey(previousStorage, previousItemKey), out StoredItemLiveView previous))
+                UpdateStoredItemSelection(previous, false);
+            if (storage != null && !string.IsNullOrEmpty(itemKey) &&
+                liveStoredItemRows.TryGetValue(new StorageItemLiveKey(storage, itemKey), out StoredItemLiveView current))
+                UpdateStoredItemSelection(current, true);
+        }
+
+        private static void UpdateStoredItemSelection(StoredItemLiveView view, bool selected)
+        {
+            if (view?.Row == null || view.LastSelected == selected) return;
+            view.LastSelected = selected;
+            Color normal = selected ? new Color(0.62f, 0.67f, 0.70f, 1f) : Color.clear;
+            if (view.Background != null)
+            {
+                view.Background.colorStyleSetting = CreateColorStyle(normal,
+                    new Color(0.68f, 0.72f, 0.74f, 1f), new Color(0.54f, 0.59f, 0.62f, 1f));
+                view.Background.ColorState = KImage.ColorSelector.Inactive;
+                view.Background.color = normal;
+            }
+            if (view.Actions != null)
+            {
+                view.Actions.alpha = selected ? 1f : 0f;
+                view.Actions.interactable = selected;
+                view.Actions.blocksRaycasts = selected;
+            }
         }
 
         private void CreateVirtualPowerItemRow(Transform parent, StorageNetworkPowerStorage powerStorage)

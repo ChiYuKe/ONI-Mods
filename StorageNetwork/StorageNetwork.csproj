@@ -17,7 +17,7 @@
     <OutputPath>$(UserProfile)\Documents\Klei\OxygenNotIncluded\mods\Dev\StorageNetwork\</OutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <OutputPath>bin\Release\</OutputPath>
+    <OutputPath>$(UserProfile)\Documents\Klei\OxygenNotIncluded\mods\Dev\StorageNetwork\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="UnityEngine.UnityWebRequestModule">

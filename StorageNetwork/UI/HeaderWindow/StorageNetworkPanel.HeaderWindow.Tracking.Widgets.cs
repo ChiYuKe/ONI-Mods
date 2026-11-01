@@ -33,7 +33,7 @@ namespace StorageNetwork.UI
 
         private void AddProgressBar(Transform parent, float progress, Color color, float width)
         {
-            GameObject track = CreateRoundedOrderImage("ProgressTrack", parent, new Color(0.24f, 0.26f, 0.23f, 1f), "UISprite", "Background", "InputField");
+            GameObject track = CreateRoundedOrderImage("ProgressTrack", parent, new Color(0.24f, 0.26f, 0.23f, 1f));
             LayoutElement trackLayout = track.AddComponent<LayoutElement>();
             trackLayout.preferredWidth = width;
             trackLayout.preferredHeight = 10f;
@@ -47,7 +47,7 @@ namespace StorageNetwork.UI
             viewportRect.offsetMax = Vector2.zero;
             fillViewport.AddComponent<RectMask2D>();
 
-            GameObject fill = CreateRoundedOrderImage("ProgressFill", fillViewport.transform, color, "UISprite", "Background", "InputField");
+            GameObject fill = CreateRoundedOrderImage("ProgressFill", fillViewport.transform, color);
             RectTransform fillRect = fill.GetComponent<RectTransform>();
             fillRect.anchorMin = new Vector2(0f, 0f);
             fillRect.anchorMax = new Vector2(1f, 1f);
@@ -55,9 +55,16 @@ namespace StorageNetwork.UI
             fillRect.offsetMax = Vector2.zero;
         }
 
-        private void AddTrackingStateBadge(Transform parent, string text, Color color, float minWidth, float maxWidth, string tooltipText = null)
+        private void AddTrackingStateBadge(Transform parent, string text, Color color, float minWidth, float maxWidth, string tooltipText = null, System.Action onClick = null)
         {
-            GameObject badge = CreateRoundedOrderImage("TrackingStateBadge", parent, color, "UISprite", "Background");
+            GameObject badge = CreateRoundedOrderImage("TrackingStateBadge", parent, color);
+            if (onClick != null)
+            {
+                KButton button = badge.AddComponent<KButton>();
+                button.additionalKImages = new KImage[0];
+                button.soundPlayer = new ButtonSoundPlayer();
+                button.onClick += () => onClick();
+            }
             if (!string.IsNullOrEmpty(tooltipText))
             {
                 ToolTip tooltip = badge.AddComponent<ToolTip>();
@@ -118,24 +125,14 @@ namespace StorageNetwork.UI
             line.gameObject.AddComponent<LayoutElement>().preferredHeight = 12f;
         }
 
-        private static GameObject CreateRoundedOrderImage(string name, Transform parent, Color color, params string[] spriteNames)
+        private static GameObject CreateRoundedOrderImage(string name, Transform parent, Color color)
         {
             GameObject gameObject = CreatePlainImage(name, parent, color);
             Image image = gameObject.GetComponent<Image>();
-            foreach (string spriteName in spriteNames)
-            {
-                Sprite sprite = GetSpriteByName(spriteName);
-                if (sprite == null)
-                {
-                    continue;
-                }
-
-                image.sprite = sprite;
-                image.type = Image.Type.Sliced;
-                image.fillCenter = true;
-                image.pixelsPerUnitMultiplier = 1f;
-                break;
-            }
+            image.sprite = StorageNetworkOrderCardSprites.GetRoundedPanel();
+            image.type = Image.Type.Sliced;
+            image.fillCenter = true;
+            image.pixelsPerUnitMultiplier = 1f;
 
             return gameObject;
         }

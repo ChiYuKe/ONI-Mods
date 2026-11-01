@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using StorageNetwork.Core;
+using StorageNetwork.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,6 +20,12 @@ namespace StorageNetwork.UI
         private string dragSourceItemName;
         private GameObject dragSourceRepresentative;
         private bool dragActive;
+        private string dragHoverCategory;
+        private float dragHoverStarted;
+        private float nextDragPreviewUpdate;
+        private Storage dragPreviewTarget;
+        private StorageDropTarget highlightedDragTarget;
+        private readonly Vector3[] dragPreviewCorners = new Vector3[4];
         private readonly List<StorageDropArea> storageDropAreas = new List<StorageDropArea>();
         private readonly List<CategoryDropArea> categoryDropAreas = new List<CategoryDropArea>();
 
@@ -76,6 +83,8 @@ namespace StorageNetwork.UI
             dragSourceItemName = itemName;
             dragSourceRepresentative = representative;
             dragActive = true;
+            dragHoverCategory = null;
+            nextDragPreviewUpdate = 0f;
             EnsureDragPreview();
             dragPreviewRoot.SetActive(true);
             dragPreviewText.text = itemName;
@@ -92,6 +101,30 @@ namespace StorageNetwork.UI
 
             UpdateDragPreviewPosition(screenPosition);
             SelectCategoryAt(screenPosition);
+            Storage target = FindStorageDropTargetAt(screenPosition);
+            if (target != dragPreviewTarget || Time.unscaledTime >= nextDragPreviewUpdate)
+            {
+                dragPreviewTarget = target;
+                nextDragPreviewUpdate = Time.unscaledTime + 0.15f;
+                string hint = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DRAG_TRANSFER_HINT);
+                bool allowed = true;
+                if (target != null)
+                {
+                    allowed = TryGetManualTransferAmount(dragSourceStorage, dragSourceItemKey, target, out float amount, out string reason);
+                    if (allowed)
+                    {
+                        hint = string.Format(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DRAG_TRANSFER_PREVIEW),
+                            GameUtil.GetFormattedMass(amount), GameUtil.GetFormattedMass(Mathf.Max(0f, target.RemainingCapacity())));
+                    }
+                    else
+                    {
+                        hint = reason;
+                    }
+                }
+                dragPreviewText.text = dragSourceItemName + "\n" + hint;
+                dragPreviewText.color = allowed ? Color.white : new Color(1f, 0.65f, 0.60f);
+                UpdateDropTargetHighlight(target, allowed);
+            }
         }
 
         private void CompleteItemDrag(Vector2 screenPosition)
@@ -107,6 +140,11 @@ namespace StorageNetwork.UI
                 TryDropDraggedItem(target);
             }
 
+            CancelItemDrag();
+        }
+
+        private void CancelItemDrag()
+        {
             if (dragPreviewRoot != null)
             {
                 dragPreviewRoot.SetActive(false);
@@ -117,15 +155,24 @@ namespace StorageNetwork.UI
             dragSourceItemName = null;
             dragSourceRepresentative = null;
             dragActive = false;
+            dragHoverCategory = null;
+            dragPreviewTarget = null;
+            UpdateDropTargetHighlight(null, false);
         }
 
         private void UpdatePanelDrag()
         {
+            UpdateOperationToast();
             if (!dragActive)
             {
                 return;
             }
 
+            if (dragSourceStorage == null || windowRect == null || !windowRect.gameObject.activeInHierarchy)
+            {
+                CancelItemDrag();
+                return;
+            }
             Vector2 mousePosition = KInputManager.GetMousePos();
             UpdateItemDrag(mousePosition);
             if (Input.GetMouseButtonUp(0))
@@ -136,27 +183,95 @@ namespace StorageNetwork.UI
 
         private void TryDropDraggedItem(Storage targetStorage)
         {
-            if (dragSourceStorage == null || string.IsNullOrEmpty(dragSourceItemKey) || targetStorage == null || targetStorage == dragSourceStorage)
+            Storage source = dragSourceStorage;
+            string itemKey = dragSourceItemKey;
+            string itemName = dragSourceItemName;
+            if (!TryGetManualTransferAmount(source, itemKey, targetStorage, out float amount, out string reason))
             {
+                ShowOperationToast(reason);
                 return;
             }
-
-            List<GameObject> items = FindStoredItems(dragSourceStorage, dragSourceItemKey);
-            if (items.Count == 0)
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
             {
+                ShowAmountDialog(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_AMOUNT_TITLE), itemName,
+                    string.Format(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TARGET_PREFIX), targetStorage.GetProperName()),
+                    amount, requested => TransferSelectedItem(source, itemKey, targetStorage, requested));
                 return;
             }
+            TransferSelectedItem(source, itemKey, targetStorage, amount);
+        }
 
-            float amount = Mathf.Min(GetStoredItemsMass(items), Mathf.Max(0f, targetStorage.RemainingCapacity()));
+        private static bool TryGetManualTransferAmount(Storage source, string itemKey, Storage target, out float amount, out string reason)
+        {
+            List<GameObject> items = FindStoredItems(source, itemKey);
+            return TryGetManualTransferAmount(source, items.FirstOrDefault(), GetStoredItemsMass(items), target, out amount, out reason);
+        }
+
+        private static bool TryGetManualTransferAmount(Storage source, GameObject representative, float sourceMass, Storage target, out float amount, out string reason)
+        {
+            amount = 0f;
+            reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_UNAVAILABLE);
+            if (source == null || target == null) return false;
+            if (source == target)
+            {
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_SAME_STORAGE);
+                return false;
+            }
+            if (!StorageNetworkStorageRules.IsModStorageOnline(source) || !StorageNetworkStorageRules.IsModStorageOnline(target))
+            {
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_OFFLINE);
+                return false;
+            }
+            // Dragging also supports enrolled ordinary containers and production buffers.
+            if (!StorageNetworkMembership.IsCollectableStorage(target) ||
+                StorageNetworkStorageRules.IsMinionStorage(target) ||
+                StorageNetworkStorageRules.IsPowerStorageServer(target) ||
+                StorageNetworkStorageRules.IsParticleStorageServer(target) ||
+                StorageNetworkStorageRules.HasPowerPortTag(target) ||
+                StorageNetworkStorageRules.HasParticlePortTag(target) ||
+                !StorageTargetSelector.IsStorageReachableFromWorld(target, StorageNetworkWorldUtility.GetObjectWorldId(source.gameObject)))
+                return false;
+            if (representative == null || !GetStoredItemTag(representative).IsValid)
+            {
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_SOURCE_EMPTY);
+                return false;
+            }
+            if (!StorageTargetSelector.CanManuallyStoreItem(target, representative))
+            {
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_INCOMPATIBLE);
+                return false;
+            }
+            if (sourceMass <= PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)
+            {
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_SOURCE_EMPTY);
+                return false;
+            }
+            amount = Mathf.Min(sourceMass, Mathf.Max(0f, target.RemainingCapacity()));
             if (amount <= PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)
             {
-                ShowMessageDialog(
-                    Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_ITEM_TITLE),
-                    Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TARGET_NOT_ENOUGH_CAPACITY));
-                return;
+                reason = Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TARGET_NOT_ENOUGH_CAPACITY);
+                return false;
             }
+            reason = null;
+            return true;
+        }
 
-            TransferSelectedItem(dragSourceStorage, dragSourceItemKey, targetStorage, amount);
+        private void UpdateDropTargetHighlight(Storage target, bool allowed)
+        {
+            StorageDropTarget next = null;
+            if (target != null)
+                foreach (StorageDropArea area in storageDropAreas)
+                    if (area.Storage == target && area.Rect != null && area.Rect.gameObject.activeInHierarchy)
+                    {
+                        next = area.Rect.GetComponent<StorageDropTarget>();
+                        break;
+                    }
+            if (highlightedDragTarget != next)
+            {
+                if (highlightedDragTarget != null) highlightedDragTarget.SetHighlight(false, false);
+                highlightedDragTarget = next;
+            }
+            if (highlightedDragTarget != null) highlightedDragTarget.SetHighlight(true, allowed);
         }
 
         private void SelectCategoryDuringDrag(string categoryKey)
@@ -195,10 +310,19 @@ namespace StorageNetwork.UI
 
                 if (RectTransformUtility.RectangleContainsScreenPoint(area.Rect, screenPosition))
                 {
-                    SelectCategoryDuringDrag(area.CategoryKey);
+                    if (dragHoverCategory != area.CategoryKey)
+                    {
+                        dragHoverCategory = area.CategoryKey;
+                        dragHoverStarted = Time.unscaledTime;
+                    }
+                    else if (Time.unscaledTime - dragHoverStarted >= 0.4f)
+                    {
+                        SelectCategoryDuringDrag(area.CategoryKey);
+                    }
                     return;
                 }
             }
+            dragHoverCategory = null;
         }
 
         private void ClearStorageDropAreas()
@@ -237,6 +361,7 @@ namespace StorageNetwork.UI
 
         private Storage FindStorageDropTargetAt(Vector2 screenPosition)
         {
+            if (listScrollRect?.viewport != null && !ContainsScreenPoint(listScrollRect.viewport, screenPosition)) return null;
             for (int i = storageDropAreas.Count - 1; i >= 0; i--)
             {
                 StorageDropArea area = storageDropAreas[i];
@@ -266,7 +391,7 @@ namespace StorageNetwork.UI
             rect.anchorMin = new Vector2(0f, 0f);
             rect.anchorMax = new Vector2(0f, 0f);
             rect.pivot = new Vector2(0f, 1f);
-            rect.sizeDelta = new Vector2(190f, 28f);
+            rect.sizeDelta = new Vector2(360f, 76f);
             dragPreviewRoot.transform.SetAsLastSibling();
             dragPreviewRoot.AddComponent<CanvasGroup>().blocksRaycasts = false;
 
@@ -291,7 +416,7 @@ namespace StorageNetwork.UI
 
             dragPreviewText = CreateText("Text", dragPreviewRoot.transform, string.Empty, 12, TextAlignmentOptions.MidlineLeft);
             dragPreviewText.color = Color.white;
-            dragPreviewText.textWrappingMode = TextWrappingModes.NoWrap;
+            dragPreviewText.textWrappingMode = TextWrappingModes.Normal;
             dragPreviewText.overflowMode = TextOverflowModes.Ellipsis;
             dragPreviewText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
@@ -307,6 +432,14 @@ namespace StorageNetwork.UI
 
             RectTransform rect = dragPreviewRoot.GetComponent<RectTransform>();
             rect.position = screenPosition + new Vector2(18f, -18f);
+            rect.GetWorldCorners(dragPreviewCorners);
+            float offsetX = dragPreviewCorners[2].x > Screen.width
+                ? Screen.width - dragPreviewCorners[2].x
+                : Mathf.Max(0f, -dragPreviewCorners[0].x);
+            float offsetY = dragPreviewCorners[0].y < 0f
+                ? -dragPreviewCorners[0].y
+                : Mathf.Min(0f, Screen.height - dragPreviewCorners[2].y);
+            rect.position += new Vector3(offsetX, offsetY, 0f);
         }
 
         private sealed class StorageItemDragSource : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
@@ -328,7 +461,8 @@ namespace StorageNetwork.UI
 
             public void OnBeginDrag(PointerEventData eventData)
             {
-                panel?.BeginItemDrag(storage, itemKey, itemName, representative);
+                if (eventData.button == PointerEventData.InputButton.Left)
+                    panel?.BeginItemDrag(storage, itemKey, itemName, representative);
             }
 
             public void OnDrag(PointerEventData eventData)
@@ -342,18 +476,17 @@ namespace StorageNetwork.UI
             }
         }
 
-        private sealed class StorageDropTarget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        private sealed class StorageDropTarget : MonoBehaviour
         {
-            private StorageNetworkPanel panel;
             private Storage storage;
             private Image background;
             private Color originalColor;
+            private bool highlighted;
 
             public Storage Storage => storage;
 
             public void Bind(StorageNetworkPanel owner, Storage targetStorage)
             {
-                panel = owner;
                 storage = targetStorage;
                 background = GetComponent<Image>();
                 if (background != null)
@@ -362,40 +495,33 @@ namespace StorageNetwork.UI
                 }
             }
 
-            public void OnPointerEnter(PointerEventData eventData)
+            public void SetHighlight(bool active, bool allowed)
             {
-                if (panel != null && panel.IsDraggingItem && background != null && storage != panel.dragSourceStorage)
+                if (background == null) return;
+                if (active)
                 {
-                    background.color = new Color(0.77f, 0.82f, 0.84f, 1f);
+                    if (!highlighted) originalColor = background.color;
+                    background.color = allowed ? new Color(0.66f, 0.84f, 0.69f, 1f) : new Color(0.91f, 0.67f, 0.62f, 1f);
                 }
-            }
-
-            public void OnPointerExit(PointerEventData eventData)
-            {
-                if (background != null)
+                else if (highlighted)
                 {
                     background.color = originalColor;
                 }
+                highlighted = active;
             }
         }
 
-        private sealed class StorageCategoryDropTarget : MonoBehaviour, IPointerEnterHandler
+        private sealed class StorageCategoryDropTarget : MonoBehaviour
         {
-            private StorageNetworkPanel panel;
             private string categoryKey;
 
             public string CategoryKey => categoryKey;
 
             public void Bind(StorageNetworkPanel owner, string key)
             {
-                panel = owner;
                 categoryKey = key;
             }
 
-            public void OnPointerEnter(PointerEventData eventData)
-            {
-                panel?.SelectCategoryDuringDrag(categoryKey);
-            }
         }
 
         private readonly struct StorageDropArea

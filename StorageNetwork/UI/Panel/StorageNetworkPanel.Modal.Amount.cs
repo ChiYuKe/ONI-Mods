@@ -100,6 +100,9 @@ namespace StorageNetwork.UI
 
             GameObject shortcutRow = AddAmountModalRow(body.transform, 6f, 28f);
             AddFooterSpacer(shortcutRow.transform);
+            AddAmountModalButton(shortcutRow.transform, "25%", 62f, () => setAmount(maxAmount * 0.25f));
+            AddAmountModalButton(shortcutRow.transform, "50%", 62f, () => setAmount(maxAmount * 0.5f));
+            AddAmountModalButton(shortcutRow.transform, "75%", 62f, () => setAmount(maxAmount * 0.75f));
             AddAmountModalButton(shortcutRow.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ALL), 86f, () => setAmount(maxAmount));
 
             GameObject footer = AddAmountModalRow(body.transform, 8f, 30f);
@@ -119,12 +122,7 @@ namespace StorageNetwork.UI
 
         private GameObject CreateAmountModalFrame(string title, float width, float height, out GameObject body)
         {
-            GameObject overlay = new GameObject("ModalOverlay");
-            overlay.transform.SetParent(transform, false);
-            RectTransform overlayRect = overlay.AddComponent<RectTransform>();
-            Stretch(overlayRect, 0f, 0f);
-            Image overlayImage = overlay.AddComponent<Image>();
-            overlayImage.color = new Color(0f, 0f, 0f, 0.34f);
+            GameObject overlay = CreateModalOverlay();
 
             GameObject dialog = CreateBox("AmountDialog", overlay.transform, new Color(0.78f, 0.79f, 0.80f, 0.98f));
             ApplyThinBoxSprite(dialog.GetComponent<Image>());

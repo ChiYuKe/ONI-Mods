@@ -163,6 +163,7 @@ namespace StorageNetwork.UI
 
         private static void ClearColorStyleCache()
         {
+            StorageNetworkOrderCardSprites.Reset();
             spriteCache?.Clear();
             spriteCache = null;
             foreach (ColorStyleSetting style in colorStyleCache.Values)

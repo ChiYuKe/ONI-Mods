@@ -55,6 +55,7 @@ namespace StorageNetwork.UI
         {
             enrollableListEntries.Clear();
             List<StorageNetworkEnrollment> filteredEnrollments = FilterEnrollmentsByWorld(enrollments).ToList();
+            PruneEnrollmentSelection(filteredEnrollments);
             if (filteredEnrollments.Count > 0)
             {
                 foreach (IGrouping<string, StorageNetworkEnrollment> categoryGroup in filteredEnrollments
@@ -293,9 +294,10 @@ namespace StorageNetwork.UI
             closeRect.sizeDelta = new Vector2(30f, 30f);
 
             CreateEnrollableSearchBar(enrollableWindowRoot.transform);
+            CreateEnrollmentBatchBar(enrollableWindowRoot.transform);
 
             GameObject viewport = CreateBox("Viewport", enrollableWindowRoot.transform, new Color(0.80f, 0.79f, 0.74f, 1f));
-            SetStretch(viewport.GetComponent<RectTransform>(), 10f, 10f, 10f, 92f);
+            SetStretch(viewport.GetComponent<RectTransform>(), 10f, 10f, 10f, 130f);
             viewport.AddComponent<RectMask2D>();
 
             GameObject content = new GameObject("Content");
@@ -317,7 +319,7 @@ namespace StorageNetwork.UI
             layout.childForceExpandHeight = false;
             content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            Scrollbar scrollbar = CreateScrollbar(enrollableWindowRoot.transform, 92f, 10f);
+            Scrollbar scrollbar = CreateScrollbar(enrollableWindowRoot.transform, 130f, 10f);
 
             enrollableScrollRect = viewport.AddComponent<ScrollRect>();
             enrollableScrollRect.viewport = viewport.GetComponent<RectTransform>();
@@ -344,6 +346,8 @@ namespace StorageNetwork.UI
 
         private void CloseEnrollableWindow()
         {
+            selectedEnrollments.Clear();
+            UpdateEnrollmentBatchBar();
             if (enrollableWindowRoot != null)
             {
                 enrollableWindowRoot.SetActive(false);

@@ -44,7 +44,15 @@ namespace StorageNetwork.UI
             title.fontStyle = FontStyles.Bold;
             title.raycastTarget = false;
             Stretch(title.rectTransform(), 12f, 0f);
-            title.rectTransform().offsetMax = new Vector2(-42f, 0f);
+            title.rectTransform().offsetMax = new Vector2(-150f, 0f);
+
+            GameObject diagnose = CreateGameButton("DiagnoseOrder", header.transform,
+                Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_DIAGNOSIS), () => ShowOrderDiagnosis(record));
+            RectTransform diagnoseRect = diagnose.GetComponent<RectTransform>();
+            diagnoseRect.anchorMin = diagnoseRect.anchorMax = new Vector2(1f, 0.5f);
+            diagnoseRect.pivot = new Vector2(1f, 0.5f);
+            diagnoseRect.anchoredPosition = new Vector2(-44f, 0f);
+            diagnoseRect.sizeDelta = new Vector2(100f, 26f);
 
             GameObject closeButton = CreateCloseIconButton("CloseButton", header.transform, CloseOrderTrackingDetail);
             RectTransform closeRect = closeButton.GetComponent<RectTransform>();

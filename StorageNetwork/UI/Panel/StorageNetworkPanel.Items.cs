@@ -8,6 +8,7 @@ using StorageNetwork.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static StorageNetwork.STRINGS;
 
 namespace StorageNetwork.UI
 {
@@ -76,6 +77,11 @@ namespace StorageNetwork.UI
 
         private void TransferSelectedItem(Storage source, string itemKey, Storage destination, float requestedMass)
         {
+            if (!TryGetManualTransferAmount(source, itemKey, destination, out float maxTransfer, out string reason))
+            {
+                ShowOperationToast(reason);
+                return;
+            }
             List<GameObject> items = FindStoredItems(source, itemKey);
             if (source == null || destination == null || items.Count == 0)
             {
@@ -84,7 +90,6 @@ namespace StorageNetwork.UI
             }
 
             Tag tag = GetStoredItemTag(items[0]);
-            float maxTransfer = Mathf.Min(GetStoredItemsMass(items), Mathf.Max(0f, destination.RemainingCapacity()));
             float remaining = Mathf.Clamp(requestedMass, 0f, maxTransfer);
             float transferred = 0f;
 
@@ -122,6 +127,12 @@ namespace StorageNetwork.UI
             if (transferred > PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)
             {
                 RequestDeferredStoragePanelStructureRefresh();
+                ShowOperationToast(string.Format(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_COMPLETED),
+                    GameUtil.GetFormattedMass(transferred), GameUtil.GetFormattedMass(GetStoredItemsMass(FindStoredItems(source, itemKey)))));
+            }
+            else
+            {
+                ShowOperationToast(Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_UNAVAILABLE));
             }
         }
 

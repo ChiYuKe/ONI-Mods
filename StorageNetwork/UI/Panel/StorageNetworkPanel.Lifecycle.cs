@@ -165,7 +165,11 @@ namespace StorageNetwork.UI
                 return false;
             }
 
-            if (instance.modalRoot != null)
+            if (instance.dragActive)
+            {
+                instance.CancelItemDrag();
+            }
+            else if (instance.modalRoot != null)
             {
                 instance.CloseModal();
             }
@@ -341,6 +345,7 @@ namespace StorageNetwork.UI
         {
             if (modalRoot != null)
             {
+                modalRoot.SetActive(false);
                 Destroy(modalRoot);
                 modalRoot = null;
             }
@@ -348,7 +353,8 @@ namespace StorageNetwork.UI
 
         private void Close()
         {
-
+            CancelItemDrag();
+            if (operationToast != null) operationToast.SetActive(false);
             CloseModal();
             CloseCategorySummaryPanel();
             CloseProductionSettingsPanel();
@@ -368,6 +374,12 @@ namespace StorageNetwork.UI
         {
             if (e.Consumed)
             {
+                return;
+            }
+
+            if (dragActive && e.TryConsume(global::Action.Escape))
+            {
+                CancelItemDrag();
                 return;
             }
 

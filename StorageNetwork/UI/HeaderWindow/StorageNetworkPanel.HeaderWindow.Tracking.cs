@@ -339,7 +339,7 @@ namespace StorageNetwork.UI
             bool abnormal = record.State == ProductionOrderState.Abnormal;
             bool active = StorageNetworkOrderTrackingRules.IsActive(record);
             Color stateColor = GetOrderStateColor(record.State);
-            GameObject card = CreateRoundedOrderImage("TrackingCard", parent, GetTrackingCardColor(record), "UISprite", "Background", "InputField");
+            GameObject card = CreateRoundedOrderImage("TrackingCard", parent, GetTrackingCardColor(record));
             LayoutElement cardElement = card.AddComponent<LayoutElement>();
             cardElement.preferredWidth = TrackingContentWidth - 54f;
             cardElement.preferredHeight = 156f;
@@ -435,7 +435,9 @@ namespace StorageNetwork.UI
                 sideLayout.childAlignment = TextAnchor.UpperRight;
             }
 
-            AddTrackingStateBadge(side.transform, StorageNetworkOrderTrackingRules.GetOrderStateLabel(record.State), stateColor, 52f, 94f, missingTooltip);
+            AddTrackingStateBadge(side.transform, StorageNetworkOrderTrackingRules.GetOrderStateLabel(record.State), stateColor, 52f, 94f,
+                (missingTooltip ?? string.Empty) + "\n" + Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_DIAGNOSIS_HINT),
+                () => ShowOrderDiagnosis(record));
             AddTrackingDottedLine(side.transform);
             AddTrackingCyclePair(
                 side.transform,
@@ -899,18 +901,8 @@ namespace StorageNetwork.UI
             if (view.StateBadge != null)
             {
                 ToolTip badgeTip = view.StateBadge.GetComponent<ToolTip>();
-                if (!string.IsNullOrEmpty(missingTooltip))
-                {
-                    if (badgeTip == null)
-                    {
-                        badgeTip = view.StateBadge.AddComponent<ToolTip>();
-                    }
-                    badgeTip.SetSimpleTooltip(missingTooltip);
-                }
-                else if (badgeTip != null)
-                {
-                    badgeTip.SetSimpleTooltip(string.Empty);
-                }
+                if (badgeTip == null) badgeTip = view.StateBadge.AddComponent<ToolTip>();
+                badgeTip.SetSimpleTooltip((missingTooltip ?? string.Empty) + "\n" + Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_DIAGNOSIS_HINT));
             }
 
             SetTextIfChanged(

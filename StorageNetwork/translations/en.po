@@ -458,8 +458,8 @@ msgid "转移"
 msgstr "Transfer"
 
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_TOOLTIP"
-msgid "把这个物品转移到当前场景中的目标储存箱"
-msgstr "Transfer this item to a target storage building in the current scene."
+msgid "把这个物品转移到当前场景中的目标储存箱；也可直接拖拽，按住 Shift 松开鼠标左键可选择数量。"
+msgstr "Transfer this item to a target storage building in the current scene. You can also drag it; hold Shift and release the left mouse button to choose an amount."
 
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DROP"
 msgid "丢弃"
@@ -4060,3 +4060,86 @@ msgstr "{0} Order · Batch x{1}"
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_CENTER_PROGRESS_SECTION_TITLE"
 msgid "运行进度"
 msgstr "Progress"
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DRAG_TRANSFER_HINT"
+msgid "拖到目标仓库；按住 Shift 松开鼠标选择数量，Esc 取消"
+msgstr "Drag onto a storage building; hold Shift and release the mouse button to choose an amount, Esc to cancel."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.DRAG_TRANSFER_PREVIEW"
+msgid "可转入 {0} / 目标剩余 {1}（按住 Shift 松开鼠标选择数量）"
+msgstr "Can transfer {0} / free space {1} (hold Shift and release the mouse button to choose an amount)"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_UNAVAILABLE"
+msgid "无法转移：请选择网络可达的储存目标。"
+msgstr "Cannot transfer: choose a reachable storage destination."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_SAME_STORAGE"
+msgid "物资已在这个仓库中。"
+msgstr "The material is already in this storage."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_OFFLINE"
+msgid "无法转移：来源或目标服务器已离线。"
+msgstr "Cannot transfer: the source or target server is offline."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_INCOMPATIBLE"
+msgid "目标仓库不接受这种物资类型。"
+msgstr "The target storage cannot store this type of material."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_SOURCE_EMPTY"
+msgid "来源物资已用尽或已被移走。"
+msgstr "The source material has been consumed or moved."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.TRANSFER_COMPLETED"
+msgid "已转入 {0}，原仓剩余 {1}"
+msgstr "Transferred {0}; {1} remains in the source."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_SELECT_FILTERED"
+msgid "全选筛选结果"
+msgstr "Select filtered"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_CLEAR_SELECTION"
+msgid "清除选择"
+msgstr "Clear"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_SELECTED_COUNT"
+msgid "已选 {0} 台"
+msgstr "Selected: {0}"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_BATCH_ADD"
+msgid "批量加入（{0}）"
+msgstr "Connect ({0})"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_BATCH_REMOVE"
+msgid "批量移除（{0}）"
+msgstr "Disconnect ({0})"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ENROLL_BATCH_RESULT"
+msgid "已修改 {0} 台建筑；跳过 {1} 台不可操作建筑。"
+msgstr "Updated {0} buildings; skipped {1} unavailable buildings."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_DIAGNOSIS"
+msgid "原因与处理"
+msgstr "Troubleshoot"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_DIAGNOSIS_HINT"
+msgid "点击查看原因、查询缺料库存、定位设备或打开设置。"
+msgstr "Click to inspect issues, find missing materials, locate equipment or open settings."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_VIEW_STOCK"
+msgid "查看库存"
+msgstr "View stock"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_NO_MISSING_MATERIALS"
+msgid "当前没有检测到原料缺口。"
+msgstr "No material shortage is currently detected."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_LOCATE_BUILDING"
+msgid "定位设备"
+msgstr "Locate"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_OPEN_ENROLLMENT"
+msgid "接入建筑"
+msgstr "Connect buildings"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_REFRESH_DIAGNOSIS"
+msgid "刷新状态"
+msgstr "Refresh"
