@@ -146,18 +146,19 @@ namespace StorageNetworkTrading.UI
             tradingGroupSend.isInteractable = !state.GroupChatBusy;
             SetTextIfChanged(tradingGroupStatus, state.GroupChatStatus ?? ChatText("GROUP_READY"));
             tradingGroupStatus.GetComponent<ToolTip>().toolTip = TradingText.Render(state.GroupChatStatus ?? ChatText("GROUP_READY"));
-            string roster = string.Join(",", market.Suppliers.Select(s => s.Id));
+            var localMembers = state.LocalVisitors(GetActiveWorldFilterId());
+            string roster = string.Join(",", localMembers.Select(s => s.Id));
             if (tradingGroupRoster != roster)
             {
                 tradingGroupRoster = roster;
                 foreach (var existing in tradingGroupRows)
                     if (!existing.Key.Player) SetTextIfChanged(existing.Value.transform.Find("Speaker").GetComponent<TextMeshProUGUI>(), GroupSpeaker(existing.Key, market));
                 foreach (Transform child in tradingGroupMembers) { child.gameObject.SetActive(false); Util.KDestroyGameObject(child.gameObject); }
-                foreach (var supplier in market.Suppliers)
+                foreach (var supplier in localMembers)
                 {
                     int id = supplier.Id;
                     string mention = "@" + StorageNetworkTradingState.DisplaySupplierName(supplier) + "#" + id + " ";
-                    var button = AddAmountModalButton(tradingGroupMembers, StorageNetworkTradingState.DisplaySupplierName(supplier) + "\n#" + id + " · " + StorageNetworkTradingState.SpecialtyName(supplier.Specialty), 100, () =>
+                    var button = AddAmountModalButton(tradingGroupMembers, StorageNetworkTradingState.DisplaySupplierName(supplier) + "\n#" + id + " · " + StorageNetworkTradingState.SpecialtyName(supplier), 100, () =>
                     {
                         tradingGroupInput.text += mention;
                         tradingGroupInput.ActivateInputField();
@@ -178,7 +179,7 @@ namespace StorageNetworkTrading.UI
                     portraitRect.sizeDelta = new Vector2(36, 36);
                     portraitRect.anchoredPosition = new Vector2(7, 0);
                     portrait.GetComponent<StorageNetworkTradingPortrait>().Bind(supplier);
-                    button.AddComponent<ToolTip>().toolTip = TradingText.Render(StorageNetworkTradingState.DisplaySupplierName(supplier) + " #" + id + " · " + StorageNetworkTradingState.SpecialtyName(supplier.Specialty));
+                    button.AddComponent<ToolTip>().toolTip = TradingText.Render(StorageNetworkTradingState.DisplaySupplierName(supplier) + " #" + id + " · " + StorageNetworkTradingState.SpecialtyName(supplier));
                 }
             }
             market.GroupChat = market.GroupChat ?? new TradingGroupChat();

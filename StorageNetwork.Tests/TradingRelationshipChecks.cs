@@ -7,6 +7,52 @@ internal static class TradingRelationshipChecks
 {
     internal static void Verify(Action<bool, string> check)
     {
+        var oxygen = new TradingGood { Id = "Oxygen", Category = "Gas" };
+        var budgetTrader = new TradingSupplier { LastRestockCycle = 0, BuyLimit = 1000, SellLimit = 2000,
+            Bought = 1000, Sold = 2000, Relationship = new TradingDialogueMemory() };
+        check(!TradingMarket.Restock(budgetTrader, .99, new[] { oxygen }) &&
+            TradingMarket.RemainingBuyBudget(budgetTrader) == 0 && TradingMarket.RemainingSellBudget(budgetTrader) == 0,
+            "spent budgets do not recover before the next restock cycle");
+        TradingMarket.Restock(budgetTrader, 1, new[] { oxygen });
+        check(TradingMarket.RemainingBuyBudget(budgetTrader) == 100 && TradingMarket.RemainingSellBudget(budgetTrader) == 200 &&
+            budgetTrader.Bought == 1000 && budgetTrader.Sold == 2000,
+            "zero affection restores ten percent of both budgets without erasing cumulative turnover");
+        budgetTrader.Relationship.Affection = 100;
+        TradingMarket.Restock(budgetTrader, 2, new[] { oxygen });
+        check(TradingMarket.RemainingBuyBudget(budgetTrader) == 400 && TradingMarket.RemainingSellBudget(budgetTrader) == 800,
+            "full affection restores thirty percent of budget capacity per cycle");
+        var budgetOptions = new JsonSerializerOptions { IncludeFields = true };
+        var savedBudgets = JsonSerializer.Deserialize<TradingSupplier>(JsonSerializer.Serialize(budgetTrader, budgetOptions), budgetOptions);
+        check(!TradingMarket.Restock(savedBudgets, 2.9, new[] { oxygen }) && TradingMarket.RemainingBuyBudget(savedBudgets) == 400,
+            "saved recovered credit and restock time cannot be farmed by reloading");
+        TradingMarket.Restock(savedBudgets, 100, new[] { oxygen });
+        check(TradingMarket.RemainingBuyBudget(savedBudgets) == 1000 && TradingMarket.RemainingSellBudget(savedBudgets) == 2000 &&
+            savedBudgets.Bought == 1000 && savedBudgets.Sold == 2000,
+            "catch-up recovery fills but never banks credit above the current visit budget");
+        var cargo = new TradingSupplier { LastRestockCycle = 0, Bought = 123m, Sold = 456m,
+            Relationship = new TradingDialogueMemory { Affection = 0 } };
+        cargo.InitialStock[oxygen.Id] = 8000;
+        cargo.Stock[oxygen.Id] = 0;
+        check(!TradingMarket.Restock(cargo, .99, new[] { oxygen }) && cargo.Stock[oxygen.Id] == 0,
+            "replenishment waits until the next cycle");
+        TradingMarket.Restock(cargo, 1, new[] { oxygen });
+        check(cargo.Stock[oxygen.Id] == 800 && TradingMarket.StockCapacity(cargo, oxygen, 8000) == 8000,
+            "zero affection retains base capacity and ten percent per-cycle replenishment");
+        cargo.Relationship.Affection = 50;
+        check(TradingMarket.StockCapacity(cargo, oxygen, 8000) == 12000 &&
+            TradingMarket.CycleRestockAmount(cargo, oxygen, 8000) == 2400,
+            "half affection raises capacity and per-cycle replenishment linearly");
+        cargo.Relationship.Affection = 100;
+        TradingMarket.Restock(cargo, 2, new[] { oxygen });
+        check(cargo.Stock[oxygen.Id] == 5600 && cargo.InitialStock[oxygen.Id] == 8000,
+            "full affection replenishes thirty percent of doubled capacity without compounding baseline");
+        var savedCargo = JsonSerializer.Deserialize<TradingSupplier>(JsonSerializer.Serialize(cargo,
+            new JsonSerializerOptions { IncludeFields = true }), new JsonSerializerOptions { IncludeFields = true });
+        check(!TradingMarket.Restock(savedCargo, 2.99, new[] { oxygen }) && savedCargo.Stock[oxygen.Id] == 5600,
+            "reloading does not reset the per-cycle replenishment timer");
+        TradingMarket.Restock(savedCargo, 70, new[] { oxygen });
+        check(savedCargo.Stock[oxygen.Id] == 16000 && savedCargo.Bought == 123m && savedCargo.Sold == 456m,
+            "catch-up replenishment caps at affection capacity without resetting money limits");
         var good = new TradingGood { Id = "Iron", Name = "Iron", Category = "Metal", BasePrice = 100, PreferenceTag = "RawMaterial" };
         var market = new TradingMarket { Balance = 1000000 };
         var supplier = New(1);

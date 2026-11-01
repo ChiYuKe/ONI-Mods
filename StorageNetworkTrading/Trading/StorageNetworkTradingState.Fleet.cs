@@ -19,6 +19,7 @@ namespace StorageNetwork.Trading
 
         private bool ConfigureRuntimeFleet()
         {
+            market.MerchantPosition = NativeMerchantPosition;
             if (!DlcManager.FeatureClusterSpaceEnabled() || ClusterManager.Instance == null || ClusterGrid.Instance == null) return false;
             double seconds = Cycle * 600;
             if (lastCoreEligibilityScan < 0 || seconds < lastCoreEligibilityScan || seconds >= lastCoreEligibilityScan + 1)
@@ -69,6 +70,12 @@ namespace StorageNetwork.Trading
                 }
             }
             return changed;
+        }
+
+        private TradingPort NativeMerchantPosition(int supplierId)
+        {
+            if (!nativeMerchantEntities.TryGetValue(supplierId, out var ship) || ship == null) return null;
+            return new TradingPort { Q = ship.Location.Q, R = ship.Location.R };
         }
     }
 }

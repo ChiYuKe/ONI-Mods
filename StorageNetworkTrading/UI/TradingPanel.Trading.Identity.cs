@@ -25,7 +25,7 @@ namespace StorageNetworkTrading.UI
             avatarLayout.minWidth = avatarLayout.preferredWidth = 44;
             avatarLayout.minHeight = avatarLayout.preferredHeight = 44;
             avatar.GetComponent<StorageNetworkTradingPortrait>().Bind(supplier);
-            var title = CreateAmountModalText(heading.transform, supplier.Name + "\n" + TradingPersonas.Specialty(supplier.Specialty), 13, FontStyles.Bold);
+            var title = CreateAmountModalText(heading.transform, supplier.Name + "\n" + TradingPersonas.Specialty(supplier), 13, FontStyles.Bold);
             title.color = StorageNetworkPanelPalette.BodyText;
             LayoutElement titleLayout = title.GetComponent<LayoutElement>();
             titleLayout.minWidth = titleLayout.preferredWidth = 124;
@@ -36,7 +36,9 @@ namespace StorageNetworkTrading.UI
             RectTransform viewport = CreateScrollViewport(frame.transform, "Details", out RectTransform content, 0, 0, 0, 0, 8);
             Scrollbar scrollbar = CreateScrollbar(frame.transform, 0, 0);
             WireScrollRect(viewport.gameObject, content, scrollbar, 26);
-            var details = CreateAmountModalText(content, TradingRelationships.Card(supplier) + "\n\n" + TradingPersonas.PublicCard(supplier), 13, FontStyles.Normal);
+            var details = CreateAmountModalText(content,
+                (supplier.PremiumInvited ? TradingMarket.InvitationText("PREMIUM_BENEFITS") + "\n" + TradingMarket.InvitationText("PREMIUM_TERMS") + "\n\n" : "") +
+                TradingRelationships.Card(supplier) + "\n\n" + TradingPersonas.PublicCard(supplier), 13, FontStyles.Normal);
             details.alignment = TextAlignmentOptions.TopLeft;
             details.color = StorageNetworkPanelPalette.BodyText;
             details.GetComponent<LayoutElement>().preferredHeight = details.GetPreferredValues(details.text, 590, 0).y + 16;

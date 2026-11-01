@@ -40,6 +40,22 @@ namespace StorageNetworkTrading.UI
             if (key.Contains("TIP_ROUTE_")) return index == 0 ? cargo : index == 1 ? time : null;
             if (key.Contains("TIP_CARGO_")) return cargo;
             if (key.Contains("DEPARTURE_")) return index == 0 ? person : index == 1 ? time : index == 2 ? cargo : null;
+            if (key.Contains("WEEKLY_"))
+            {
+                if (key.Contains("MOVEMENT_UP") || key.Contains("MOVEMENT_DOWN"))
+                    return index == 0 ? cargo : index == 1 ? person : index == 2 ? "6D747A" :
+                        index == 3 ? (key.Contains("MOVEMENT_UP") ? "A34132" : cargo) : null;
+                if (key.Contains("WEEKLY_COMPARE"))
+                    return index == 0 ? cargo : index == 1 || index == 3 ? person :
+                        index == 2 ? cargo : index == 4 ? "A34132" : null;
+                if (key.Contains("WEEKLY_CARGO")) return index == 0 ? destination : index == 1 || index == 2 ? cargo : null;
+                if (key.Contains("WEEKLY_ROUTE")) return index == 0 ? destination : index == 1 ? person : null;
+                if (key.Contains("WEEKLY_PROCUREMENT")) return index == 0 ? person : index == 1 ? destination : index == 2 ? cargo : null;
+                if (key.Contains("WEEKLY_NEWCOMER")) return index == 0 ? person : index == 1 ? time : index == 2 ? cargo : null;
+                if (key.Contains("WEEKLY_PORTRAIT")) return index == 0 ? person : destination;
+                if (key.Contains("WEEKLY_CONTACT") || key.Contains("WEEKLY_SKETCH")) return index == 0 ? person : null;
+                if (key.Contains("WEEKLY_DEPARTURE")) return index == 0 ? person : index == 1 ? time : index == 2 ? cargo : null;
+            }
             return null;
         }
     }

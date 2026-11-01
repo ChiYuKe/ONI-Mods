@@ -102,7 +102,7 @@ internal static class TradingMarketChecks
                 if (soldAmount > 0) stress.Settle(merchant, material, cycle, false, soldAmount);
                 double boughtAmount = stress.Maximum(merchant, material, cycle, true, 50000);
                 if (boughtAmount > 0) stress.Settle(merchant, material, cycle, true, boughtAmount);
-                check(stress.Balance >= 0 && merchant.Bought <= merchant.BuyLimit && merchant.Sold <= merchant.SellLimit && merchant.Stock[material.Id] >= 0,
+                check(stress.Balance >= 0 && merchant.Bought - merchant.RestoredBuyBudget <= merchant.BuyLimit && merchant.Sold - merchant.RestoredSellBudget <= merchant.SellLimit && merchant.Stock[material.Id] >= 0,
                     "repeated trades preserve monetary and stock invariants");
             }
         }
@@ -241,7 +241,7 @@ internal static class TradingMarketChecks
         decimal bought = supplier.Bought, sold = supplier.Sold;
         double stock = supplier.Stock[good.Id];
         market.Refresh(2, catalog);
-        check(supplier.Stock[good.Id] > stock && supplier.Stock[good.Id] <= supplier.InitialStock[good.Id], "stock replenishes gradually up to its visit's initial stock");
+        check(supplier.Stock[good.Id] > stock && supplier.Stock[good.Id] <= TradingMarket.StockCapacity(supplier, good, supplier.InitialStock[good.Id]), "stock replenishes each cycle up to its affection-adjusted capacity");
         check(supplier.Bought == bought && supplier.Sold == sold, "replenishment never resets either monetary budget");
         stock = supplier.Stock[good.Id];
         check(!market.Refresh(2.9, catalog) && supplier.Stock[good.Id] == stock, "reopening a panel within a cycle does not replenish stock");
@@ -384,8 +384,8 @@ internal static class TradingMarketChecks
             market.Refresh(cycle, catalog);
             check(market.Suppliers.Count == 5, "replacement keeps five visitors without enforcing category uniqueness");
             foreach (TradingSupplier merchant in market.Suppliers)
-                check(merchant.Stock.Count == (TradingCharacters.Find(merchant) == null ? 12 : 6) && merchant.Stock.Keys.All(id => catalog.Single(g => g.Id == id).Category == merchant.Specialty),
-                    "every offered good belongs to its supplier's exclusive specialty");
+                check(merchant.Stock.Count == (TradingCharacters.Find(merchant) == null ? 12 : Math.Min(24, catalog.Count)) && merchant.Stock.Keys.All(id => TradingMarket.TradesCategory(merchant, catalog.Single(g => g.Id == id).Category)),
+                    "ordinary merchants keep their specialty while fixed characters carry mixed cargo");
         }
         var old = new TradingMarket { Balance = 321m, NextId = 6 };
         for (int i = 0; i < 5; i++)

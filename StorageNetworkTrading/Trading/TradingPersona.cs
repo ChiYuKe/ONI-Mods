@@ -37,12 +37,12 @@ namespace StorageNetwork.Trading
         {
             if (supplier.Persona?.Public != null && supplier.Persona.Private != null) return false;
             TradingCharacter character = TradingCharacters.Find(supplier);
-            var random = new Random(character?.AppearanceSeed ?? unchecked(supplier.Id * 15485863 ^ 0x56af));
+            var random = new Random(character?.AppearanceSeed ?? unchecked(TradingMarket.IdentitySeed(supplier) * 15485863 ^ 0x56af));
             int type = random.Next(Temperaments.Length);
-            string specialty = Specialty(supplier.Specialty);
+            string specialty = Specialty(supplier);
             var persona = new TradingPersona
             {
-                IdentityId = character?.Id ?? "visitor:" + supplier.Id,
+                IdentityId = TradingMarket.MerchantKey(supplier),
                 Public = new TradingPublicPersona
                 {
                     Temperament = Temperaments[type], SpeechStyle = Voices[type],
@@ -106,6 +106,9 @@ namespace StorageNetwork.Trading
             persona.Private.DisclosureRule = TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_3412A30636EC");
         }
 
+        internal static string Specialty(TradingSupplier supplier) => TradingCharacters.Find(supplier) != null
+            ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.MIXED_MERCHANT") : Specialty(supplier.Specialty);
+
         internal static string Specialty(string category)
         {
             switch (category) { case "Metal": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_0F5534C945BE"); case "Food": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_AB2775F0D353"); case "Industrial": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_6D93EDD1869D");
@@ -116,7 +119,7 @@ namespace StorageNetwork.Trading
         {
             Ensure(supplier);
             TradingPublicPersona p = supplier.Persona.Public;
-            return $"<b>{supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")} · {Specialty(supplier.Specialty)}</b>\n" +
+            return $"<b>{supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")} · {Specialty(supplier)}</b>\n" +
                 TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_B2A09DED49FD", TradingText.Argument((object)(p.Temperament), null, 0), TradingText.Argument((object)(p.SpeechStyle), null, 0), TradingText.Argument((object)(p.Background), null, 0)) +
                 TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_AF603EFD709E", TradingText.Argument((object)(p.Goal), null, 0), TradingText.Argument((object)(p.TradeStyle), null, 0), TradingText.Argument((object)(p.Habit), null, 0)) +
                 TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_B50453F5A9B9", TradingText.Argument((object)(string.Join(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.LIST_SEPARATOR"), p.Likes)), null, 0), TradingText.Argument((object)(string.Join(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.LIST_SEPARATOR"), p.Dislikes)), null, 0), TradingText.Argument((object)(string.Join(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.BOUNDARY_SEPARATOR"), p.Boundaries)), null, 0));

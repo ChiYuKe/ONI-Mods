@@ -20,20 +20,52 @@ namespace StorageNetworkTrading.UI
         private double legStart = double.NaN;
         private AxialI legDestination;
         private bool registered;
+        private string displayedName;
         private readonly List<AnimConfig> animations = new List<AnimConfig>();
 
-        public override string Name => TradingText.Render(Voyage?.Visitor?.Name ?? "");
+        internal bool IdentityKnown => ClusterGrid.Instance != null && ClusterGrid.Instance.IsValidCell(Location) &&
+            ClusterGrid.Instance.GetCellRevealLevel(Location) == ClusterRevealLevel.Visible;
+        public override string Name => IdentityKnown ? TradingText.Render(Voyage?.Visitor?.Name ?? "") :
+            TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_UNKNOWN"));
         public override EntityLayer Layer => EntityLayer.Payload;
         public override List<AnimConfig> AnimConfigs => animations;
-        public override bool IsVisible => Voyage != null &&
-            ClusterManager.Instance?.GetWorld(Voyage.WorldId)?.IsDiscovered == true;
-        public override ClusterRevealLevel IsVisibleInFOW => ClusterRevealLevel.Visible;
-        public override bool ShowName() => true;
+        public override bool IsVisible => Voyage != null;
+        public override ClusterRevealLevel IsVisibleInFOW => ClusterRevealLevel.Peeked;
+        public override bool ShowName() => IdentityKnown;
         public override bool SpaceOutInSameHex() => true;
         public override bool KeepRotationWhenSpacingOutInHex() => true;
-        public override bool ShowPath() => m_selectable != null && m_selectable.IsSelected;
+        public override bool ShowPath() => IdentityKnown && m_selectable != null && m_selectable.IsSelected;
+        public override Sprite GetUISprite() => IdentityKnown ? base.GetUISprite() :
+            Def.GetUISpriteFromMultiObjectAnim(Assets.GetAnim("shower_question_mark_kanim"), "idle");
+        public override void OnClusterMapIconShown(ClusterRevealLevel levelUsed)
+        {
+            // The native Peeked prefab skips onClustermapVisualizerAnimCreated.
+            // Tint its question mark after the native visualizer creates it.
+            var controller = ClusterMapScreen.Instance?.GetEntityVisAnim(this)?.GetFirstAnimController();
+            if (controller != null) controller.TintColour = MerchantColor(Voyage?.Visitor?.Specialty);
+            RefreshDescription();
+        }
         public override bool ShowProgressBar() => ShowPath() && traveler != null && traveler.IsTraveling();
         public override float GetProgress() => traveler != null ? traveler.GetMoveProgress() : 0;
+        public override void onClustermapVisualizerAnimCreated(KBatchedAnimController controller, AnimConfig config)
+        {
+            controller.TintColour = MerchantColor(Voyage?.Visitor?.Specialty);
+        }
+
+        private static Color MerchantColor(string specialty)
+        {
+            switch (specialty)
+            {
+                case "Food": return new Color(.55f, 1f, .65f);
+                case "Metal": return new Color(.55f, .8f, 1f);
+                case "Seed": return new Color(.8f, 1f, .4f);
+                case "Equipment": return new Color(.85f, .65f, 1f);
+                case "Liquid": return new Color(.4f, .9f, 1f);
+                case "Gas": return new Color(.5f, 1f, .9f);
+                case "Industrial": return new Color(1f, .6f, .5f);
+                default: return new Color(1f, .78f, .45f);
+            }
+        }
 
         internal static TradingMerchantClusterEntity Create(Transform parent, TradingVoyage voyage)
         {
@@ -141,15 +173,50 @@ namespace StorageNetworkTrading.UI
 
         private void RefreshDescription()
         {
+            string name = Name;
+            if (displayedName != name && m_selectable != null)
+            {
+                displayedName = name;
+                m_selectable.SetName(name);
+                ClusterNameDisplayScreen.Instance?.UpdateName(this);
+            }
             double cycle = StorageNetworkTradingState.Cycle;
             string key = Voyage.WaitingForDestination ? "WAITING_ROUTE" : Voyage.Outbound ? "OUTBOUND" : cycle < Voyage.Arrival ? "INBOUND" : "DOCKED";
             double remaining = Voyage.Outbound || cycle < Voyage.Arrival ? Voyage.Arrival - cycle : Voyage.Visitor.Departure - cycle;
-            GetComponent<InfoDescription>().description = TradingText.Render(TradingText.Ref(
-                "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_" + key, Voyage.Visitor.Name,
-                StorageNetworkInventoryAccess.GetWorldName(Voyage.WorldId), TradingText.Argument(Math.Max(0, remaining), "0.0")));
+            GetComponent<InfoDescription>().description = !IdentityKnown ?
+                TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_UNKNOWN_DESCRIPTION")) : TradingText.Render(TradingText.Ref(
+                "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_" + key, DetailValue(Voyage.Visitor.Name, "753D69"),
+                DetailValue(StorageNetworkInventoryAccess.GetWorldName(Voyage.WorldId), "245C87"),
+                DetailValue(TradingText.Argument(Math.Max(0, remaining), "0.0"), "805315")));
+            if (IdentityKnown)
+            {
+                var supplier = Voyage.Visitor;
+                bool local = StorageNetworkTradingState.Instance.Market.IsVisiting(supplier,
+                    StorageNetworkTradingState.TradeWorldId(StorageNetworkUiAccess.CurrentWorldId), cycle) &&
+                    StorageNetworkInventoryAccess.HasOnlineCoreInWorld(StorageNetworkUiAccess.CurrentWorldId);
+                string details = TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_DETAILS",
+                    DetailValue(TradingText.Argument(supplier.Id), "666666"),
+                    DetailValue(StorageNetworkTradingState.SpecialtyName(supplier), "245C87"),
+                    DetailValue(TradingText.Argument(supplier.Stock.Count(p => p.Value > 0)), "28684B"),
+                    DetailValue(TradingText.Argument(Math.Max(0m, TradingMarket.RemainingBuyBudget(supplier)), "N1"), TradingMarket.RemainingBuyBudget(supplier) > 0 ? "28684B" : "A63D32"),
+                    DetailValue(TradingText.Argument(Math.Max(0m, TradingMarket.RemainingSellBudget(supplier)), "N1"), TradingMarket.RemainingSellBudget(supplier) > 0 ? "28684B" : "A63D32"),
+                    DetailValue(TradingText.Argument(TradingRelationships.Favor(supplier), "0.#"), "753D69"),
+                    DetailValue(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_" + (local ? "CAN_TRADE" : "CANNOT_TRADE")), local ? "28684B" : "A63D32")));
+                GetComponent<InfoDescription>().description += "\n\n" + StyleDetailHeadings(details);
+                if (!Voyage.Outbound && !Voyage.WaitingForDestination)
+                    GetComponent<InfoDescription>().description += "\n\n" + StyleDetailHeadings(TradingText.Render(TradingText.Ref(
+                        "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_SCHEDULE", DetailValue(TradingText.Argument(supplier.Arrival + 1, "0.0"), "805315"),
+                        DetailValue(TradingText.Argument(supplier.Departure + 1, "0.0"), "805315"))));
+            }
             if (m_selectable != null && m_selectable.IsSelected && DetailsScreen.Instance != null)
                 DetailsScreen.Instance.Refresh(gameObject);
         }
+
+        private static string DetailValue(string value, string color) =>
+            "<color=#" + color + ">" + TradingText.Render(value) + "</color>";
+
+        private static string StyleDetailHeadings(string text) =>
+            text.Replace("<b>", "<b><color=#753D69>").Replace("</b>", "</color></b>");
 
         protected override void OnCleanUp()
         {
@@ -160,8 +227,8 @@ namespace StorageNetworkTrading.UI
         public string SidescreenButtonText => TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_TRADE"));
         public string SidescreenButtonTooltip => SidescreenButtonInteractable() ? SidescreenButtonText :
             TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_NOT_DOCKED"));
-        public bool SidescreenEnabled() => Voyage != null;
-        public bool SidescreenButtonInteractable() => Voyage != null && !Voyage.WaitingForDestination && StorageNetworkTradingState.Instance != null &&
+        public bool SidescreenEnabled() => IdentityKnown && Voyage != null;
+        public bool SidescreenButtonInteractable() => IdentityKnown && Voyage != null && !Voyage.WaitingForDestination && StorageNetworkTradingState.Instance != null &&
             StorageNetworkTradingState.Instance.Market.IsVisiting(Voyage.Visitor,
                 StorageNetworkTradingState.TradeWorldId(StorageNetworkUiAccess.CurrentWorldId), StorageNetworkTradingState.Cycle);
         public void OnSidescreenButtonPressed()
@@ -171,6 +238,18 @@ namespace StorageNetworkTrading.UI
         public void SetButtonTextOverride(ButtonMenuTextOverride textOverride) { }
         public int HorizontalGroupID() => -1;
         public int ButtonSideScreenSortOrder() => 20;
+    }
+
+    [HarmonyPatch(typeof(ClusterMapScreen), nameof(ClusterMapScreen.GetRevealLevel))]
+    internal static class TradingMerchantFogIconPatch
+    {
+        private static void Postfix(ClusterGridEntity entity, ref ClusterRevealLevel __result)
+        {
+            // Peeked uses the native unknown-object prefab. Hidden cells still show
+            // a mysterious contact, without revealing the cell or the merchant's identity.
+            if (entity is TradingMerchantClusterEntity merchant && !merchant.IdentityKnown)
+                __result = ClusterRevealLevel.Peeked;
+        }
     }
 
     [HarmonyPatch(typeof(ClusterMapSelectTool), nameof(ClusterMapSelectTool.Select))]

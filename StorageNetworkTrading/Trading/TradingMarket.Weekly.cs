@@ -8,6 +8,7 @@ namespace StorageNetwork.Trading
     {
         public string Title, Body;
         public string Topic, Subject, Column, Wording;
+        public int VisitId = -1;
     }
     internal sealed class TradingWeeklyReport
     {
@@ -31,6 +32,39 @@ namespace StorageNetwork.Trading
         public int LastBulletinWeek = -1;
         public TradingArrivalPlan UpcomingVisit;
 
+        // Evaluate the saved announcement, never rewrite historical report text.
+        public bool IsWeeklyArticleOutdated(TradingWeeklyArticle article, double cycle, double? publicationCycle = null)
+        {
+            if (article == null || double.IsNaN(cycle) || double.IsInfinity(cycle)) return false;
+            string topic = article.Topic ?? "";
+            // Use the exact saved itinerary before rounded, player-facing times.
+            if (FleetEnabled && topic.StartsWith("arrival:", StringComparison.Ordinal))
+                return !Voyages.Any(v => v.Visitor != null && !v.Outbound && !v.WaitingForDestination &&
+                    topic == "arrival:" + v.Visitor.Id + ":" + v.WorldId + ":" +
+                        v.Start.ToString("R", System.Globalization.CultureInfo.InvariantCulture) && v.Arrival > cycle);
+            foreach (var part in TradingText.Capture(article.Body))
+            {
+                string key = part.Key ?? "";
+                int timeIndex = key.Contains("ARRIVAL_PLAN") ? 3 :
+                    key.Contains("ARRIVAL_NAMED") ? 0 : key.Contains("WEEKLY_DEPARTURE") ? 1 : -1;
+                if (timeIndex >= 0 && part.Arguments.Length > timeIndex &&
+                    double.TryParse(part.Arguments[timeIndex], System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out double announced))
+                {
+                    if (cycle >= announced - 1) return true;
+                }
+            }
+            if (topic.StartsWith("departure:", StringComparison.Ordinal) || topic.StartsWith("newcomer:", StringComparison.Ordinal))
+            {
+                if (int.TryParse(topic.Substring(topic.IndexOf(':') + 1), out int id))
+                    return !Suppliers.Any(s => s.Id == id && s.Arrival <= cycle && s.Departure > cycle);
+            }
+            if ((article.Column == "procurement" || article.Column == "cargo" || article.Column == "route") && article.Subject != null)
+                return !Suppliers.Any(s => WeeklySubject(s) == article.Subject && s.Arrival <= cycle && s.Departure > cycle &&
+                    (article.VisitId < 0 || s.Id == article.VisitId) && (!publicationCycle.HasValue || s.Arrival <= publicationCycle.Value));
+            return false;
+        }
+
         private static string WeeklyText(string key, params string[] args) =>
             TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_" + key, args);
 
@@ -48,7 +82,7 @@ namespace StorageNetwork.Trading
             if (live.Count == 0 && UpcomingVisit?.Visitor == null) return false;
             // Reserve the next visitor's identity, not a slot or a visit duration.
             // Refresh consumes this exact visitor when the next departure occurs.
-            if (!FleetEnabled && (UpcomingVisit?.Visitor == null || UpcomingVisit.Visitor.Id != NextId))
+            if (!FleetEnabled && live.Count > 0 && (UpcomingVisit?.Visitor == null || UpcomingVisit.Visitor.Id != NextId))
             {
                 double arrival = live.Min(s => s.Departure);
                 var random = new Random(NextId * 7919);
@@ -56,9 +90,13 @@ namespace StorageNetwork.Trading
                     Arrival = arrival, Departure = arrival, BuyLimit = random.Next(20, 81) * 1000m,
                     SellLimit = random.Next(20, 81) * 1000m };
                 TradingCharacters.Assign(visitor, Suppliers, arrival);
-                EnsureIdentity(visitor, templates);
-                TradingPersonas.Ensure(visitor);
-                UpcomingVisit = new TradingArrivalPlan { ExpectedCycle = arrival, Visitor = visitor };
+                if (AssignMerchantForVisit(visitor, cycle, catalog))
+                {
+                    EnsureIdentity(visitor, templates);
+                    TradingPersonas.Ensure(visitor);
+                    UpcomingVisit = new TradingArrivalPlan { ExpectedCycle = arrival, Visitor = visitor };
+                }
+                else UpcomingVisit = null;
             }
             var report = new TradingWeeklyReport { Number = week + 1, Cycle = cycle };
             report.Articles = SelectWeeklyArticles(BuildWeeklyCandidates(live, catalog, cycle, week), week);

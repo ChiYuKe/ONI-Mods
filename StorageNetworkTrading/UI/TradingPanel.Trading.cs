@@ -111,7 +111,14 @@ namespace StorageNetworkTrading.UI
             tradingSummary.textWrappingMode = TextWrappingModes.NoWrap;
             tradingSummary.overflowMode = TextOverflowModes.Ellipsis;
             Stretch(tradingSummary.rectTransform(), 12, 0);
-            tradingSummary.rectTransform().offsetMax = new Vector2(TradingAiFeatureGate.Enabled ? -160 : -44, 0);
+            tradingSummary.rectTransform().offsetMax = new Vector2(TradingAiFeatureGate.Enabled ? -368 : -252, 0);
+            investmentRect.anchoredPosition = new Vector2(TradingAiFeatureGate.Enabled ? -262 : -148, 0);
+            GameObject invite = CreateGameButton("InviteMerchant", header.transform, TradingMarket.InvitationText("TITLE"), () => ShowTradingInvitations());
+            var inviteRect = invite.GetComponent<RectTransform>();
+            inviteRect.anchorMin = inviteRect.anchorMax = inviteRect.pivot = new Vector2(1, 0.5f);
+            inviteRect.sizeDelta = new Vector2(96, 26);
+            inviteRect.anchoredPosition = new Vector2(TradingAiFeatureGate.Enabled ? -158 : -44, 0);
+            invite.GetComponent<KButton>().isInteractable = DlcManager.FeatureClusterSpaceEnabled();
             if (TradingAiFeatureGate.Enabled)
             {
                 BuildTradingAiSettingsButton(header.transform);
@@ -140,6 +147,7 @@ namespace StorageNetworkTrading.UI
                 int slot = i;
                 GameObject button = CreateGameButton("Supplier" + i, suppliers.transform, TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_13E43251E905"), () =>
                 {
+                    if (slot >= tradingLocalSuppliers.Count) return;
                     tradingSlot = slot;
                     tradingPage = 0;
                     tradingQuoteGood = null;
@@ -439,6 +447,9 @@ namespace StorageNetworkTrading.UI
             tradingRefreshElapsed = 0;
             RefreshTradingWindow();
             RefreshTradingPriceChart();
+            RefreshOpenMerchantTip();
+            refreshWeeklyArticleStates?.Invoke();
+            RefreshOpenTradingInvitations();
         }
 
         private void RefreshTradingWindow()
@@ -454,8 +465,7 @@ namespace StorageNetworkTrading.UI
             tradingLocalSuppliers = state.LocalVisitors(worldId);
             int retainedSlot = tradingLocalSuppliers.FindIndex(s => s.Id == previousId);
             tradingSlot = retainedSlot >= 0 ? retainedSlot : 0;
-            for (int i = 0; i < 5; i++)
-                supplierLabels[i].transform.parent.gameObject.SetActive(i < tradingLocalSuppliers.Count);
+            RefreshIncomingMerchantCards(state, worldId, cycle);
             SetTextIfChanged(tradingSummary, TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_FDDC805F60FB", TradingText.Argument(state.Market.Balance, "0.0"), NetworkInventory.GetWorldName(worldId)));
             if (tradingLocalSuppliers.Count == 0)
             {
@@ -494,16 +504,17 @@ namespace StorageNetworkTrading.UI
                 supplierTipButtons[i]?.SetActive(hasTip);
                 // Reserve room for both top-right buttons only while the alert is visible.
                 supplierLabels[i].rectTransform().offsetMax = new Vector2(hasTip ? -58 : -30, -5);
-                SetTextIfChanged(supplierLabels[i], $"<b>{(i == tradingSlot ? "▶ " : "")}{supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")}</b>\n{StorageNetworkTradingState.SpecialtyName(supplier.Specialty)} #{supplier.Id}");
-                supplierLabels[i].GetComponentInParent<ToolTip>().toolTip = TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_EA3C0C11A4B9", TradingText.Argument((object)(supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")), null, 0), TradingText.Argument((object)(StorageNetworkTradingState.SpecialtyName(supplier.Specialty)), null, 0), TradingText.Argument((object)(supplier.Id), null, 0), TradingText.Argument((object)(supplier.BuyLimit - supplier.Bought), "0.0", 0), TradingText.Argument((object)(supplier.SellLimit - supplier.Sold), "0.0", 0)) + StorageNetworkTradingState.ProfileName(supplier) +
+                SetTextIfChanged(supplierLabels[i], $"<b>{(i == tradingSlot ? "▶ " : "")}{supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")}</b>\n{StorageNetworkTradingState.SpecialtyName(supplier)} #{supplier.Id}");
+                supplierLabels[i].GetComponentInParent<ToolTip>().toolTip = TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_EA3C0C11A4B9", TradingText.Argument((object)(supplier.Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C8A11D7DF26E")), null, 0), TradingText.Argument((object)(StorageNetworkTradingState.SpecialtyName(supplier)), null, 0), TradingText.Argument((object)(supplier.Id), null, 0), TradingText.Argument((object)(TradingMarket.RemainingBuyBudget(supplier)), "0.0", 0), TradingText.Argument((object)(TradingMarket.RemainingSellBudget(supplier)), "0.0", 0)) + StorageNetworkTradingState.ProfileName(supplier) +
                     TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_D34F20700273", TradingText.Argument((object)(duration), "0.#", 0), TradingText.Argument((object)(remaining), "0.00", 0)) +
                     TradingMarket.PreferenceName(supplier) + TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_93192E1DBBFB") +
+                    (supplier.PremiumInvited ? "\n\n" + TradingMarket.InvitationText("PREMIUM_BENEFITS") : "") +
                     (TradingCharacters.Description(supplier) is string description ? "\n\n" + description : ""));
             }
-            SetTextIfChanged(tradingStatus, TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_F23E40F78F37", TradingText.Argument((object)(tradingMessage), null, 0), TradingRemainingBudget(selected.BuyLimit - selected.Bought), TradingText.Argument((object)(selected.BuyLimit), "0.0", 0), TradingRemainingBudget(selected.SellLimit - selected.Sold), TradingText.Argument((object)(selected.SellLimit), "0.0", 0)));
+            SetTextIfChanged(tradingStatus, TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_F23E40F78F37", TradingText.Argument((object)(tradingMessage), null, 0), TradingRemainingBudget(TradingMarket.RemainingBuyBudget(selected)), TradingText.Argument((object)(selected.BuyLimit), "0.0", 0), TradingRemainingBudget(TradingMarket.RemainingSellBudget(selected)), TradingText.Argument((object)(selected.SellLimit), "0.0", 0)));
             RefreshTradingDialogue(selected);
             // Only list membership affects structure; changing amounts or prices updates existing views.
-            List<TradingGood> catalog = state.Catalog.Where(g => g.Category == selected.Specialty &&
+            List<TradingGood> catalog = state.Catalog.Where(g => TradingMarket.TradesCategory(selected, g.Category) &&
                 (string.IsNullOrEmpty(tradingFilter) || g.Name.IndexOf(tradingFilter, StringComparison.CurrentCultureIgnoreCase) >= 0 || g.Id.IndexOf(tradingFilter, StringComparison.OrdinalIgnoreCase) >= 0) &&
                 MatchesTradingQuickFilter(g, selected, state, worldId)).ToList();
             string signature = $"{selected.Id}|{tradingPage}|{tradingFilter}|" + string.Join(",", catalog.Select(g => g.Id));

@@ -1751,7 +1751,7 @@ msgstr "Published: cycle {0}"
 
 msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_NOTE"
 msgid "每 7 周期一期，保留最近 16 期。消息记录刊发时的见闻，货物与价格会变化；传闻里藏着线索，请自行判断。"
-msgstr "Published every 7 cycles; latest 16 issues retained. Reports reflect observations at publication. Cargo and prices may change; weigh the clues for yourself."
+msgstr "Published every cycle; latest 16 issues retained. Reports reflect observations at publication. Cargo and prices may change; weigh the clues for yourself."
 
 msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_ARRIVAL_TITLE"
 msgid "航运电台 · 下一班来客"
@@ -2158,3 +2158,703 @@ msgstr "The next itinerary takes {0} and their {4} cargo to {1}: launch in cycle
 msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_TIP_ROUTE_PLAN"
 msgid "我听到{0}报的航线了：第 {2} 周期启航，带的是{4}，预计第 {3} 周期到{1}。这是登记过的航行计划；要是那边泊位满了，船长还得改道。"
 msgstr "I heard the route filed by {0}: launch in cycle {2}, carrying {4}, arriving at {1} in cycle {3}. It is a registered itinerary, though a full port could force a diversion."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_UNKNOWN"
+msgid "不明物体"
+msgstr "Unidentified Object"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_UNKNOWN_DESCRIPTION"
+msgid "未探明区域中的神秘航行信号。进入已探明区域后才能确认身份和航行信息。"
+msgstr "A mysterious signal traveling through unexplored space. Its identity and itinerary become visible upon entering explored space."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_DETAILS"
+msgid "<b>商人档案</b>\n到访编号：#{0}\n专营类别：{1}\n现货商品：{2} 种\n\n<b>剩余交易额度</b>\n商人可收购：¥{3}\n商人可出售：¥{4}\n好感度：{5} / 100\n\n<b>当前交易状态</b>\n{6}"
+msgstr "<b>Merchant Profile</b>\nVisit ID: #{0}\nSpecialty: {1}\nGoods in stock: {2} types\n\n<b>Remaining Trade Limits</b>\nMerchant can purchase: ¥{3}\nMerchant can sell: ¥{4}\nAffection: {5} / 100\n\n<b>Trading Availability</b>\n{6}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_CAN_TRADE"
+msgid "已停靠当前星球，可以交易。"
+msgstr "Docked at the current asteroid. Trading is available."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_CANNOT_TRADE"
+msgid "需停靠当前星球且储存网络在线，才能交易。"
+msgstr "Trading requires docking at the current asteroid and an online storage network."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_SCHEDULE"
+msgid "<b>到访日程</b>\n预计到港：第 {0} 周期\n计划离港：第 {1} 周期"
+msgstr "<b>Visit Schedule</b>\nArrival: cycle {0}\nPlanned departure: cycle {1}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_ARRIVAL_CARD"
+msgid "{0}\n{1}\n<color=#E8BE72>预计 {2} 周期后到达</color>"
+msgstr "{0}\n{1}\n<color=#E8BE72>Arrives in {2} cycles</color>"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.STARMAP_ARRIVAL_CARD_HINT"
+msgid "{0}预计第 {1} 周期到访当前星球。尚未到港，暂不可交易；泊位满员时可能改道。"
+msgstr "{0} is expected at this asteroid in cycle {1}. Trading becomes available after docking. A full port may cause rerouting."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.REL_STOCK"
+msgid "库存上限：基础现货的 {0}% · 每 1 周期补货上限的 {1}%（补满为止）；收购与出售额度同期各恢复上限的 {1}%。"
+msgstr "Stock capacity: {0}% of base cargo · replenish {1}% of capacity every cycle, up to capacity; purchase and supply budgets each recover {1}% of their limits at the same time."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.MIXED_MERCHANT"
+msgid "综合商人"
+msgstr "General trader"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_TITLE"
+msgid "邀请商人"
+msgstr "Invite merchants"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_BUTTON"
+msgid "邀请商人"
+msgstr "Invite"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_RULES"
+msgid "邀请费随好感度从 ¥10,000 降至 ¥2,000；全殖民地每 7 周期可邀请一次。商人从时间裂口出发，1 周期内抵达。满员时优先随机取消普通到访；到港仍满员则随机请走一位普通停靠商人。"
+msgstr "Cost decreases from ¥10,000 to ¥2,000 with affection. One invitation per colony every 7 cycles. Merchants leave the Temporal Tear and arrive within 1 cycle. A full port randomly replaces an ordinary incoming visit, or an ordinary docked visitor on arrival."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_NO_ROUTE"
+msgid "需要 DLC 舰队及可用的时间裂口航线。"
+msgstr "Requires a DLC fleet and an available Temporal Tear route."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_NO_PORT"
+msgid "目标星球必须已探明且建有储存网络核心。"
+msgstr "The destination must be discovered and have a completed storage network core."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_UNKNOWN"
+msgid "尚未见过这位商人。"
+msgstr "This merchant has not visited yet."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_COOLDOWN"
+msgid "还需等待 {0} 周期才能再次邀请。"
+msgstr "Next invitation available in {0} cycles."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_BUSY"
+msgid "这位商人正在航行或停靠，暂时无法邀请。"
+msgstr "This merchant is traveling or docked and cannot be invited yet."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_NO_MONEY"
+msgid "余额不足。"
+msgstr "Insufficient funds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_FULL"
+msgid "星图商人已满，当前星球没有可替换的普通到访计划。"
+msgstr "The star map is full and this world has no ordinary incoming visit to replace."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_SUCCESS"
+msgid "已邀请{0}，预计第 {1} 周期抵达。"
+msgstr "{0} has been invited and will arrive at cycle {1}."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_EMPTY"
+msgid "尚无到访过的商人。"
+msgstr "No known merchants yet."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_DETAILS"
+msgid "{0} · {1}\n好感度：{2} / 100 · 邀请费：¥{3}"
+msgstr "{0} · {1}\nAffection: {2} / 100 · Invitation: ¥{3}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_REFRESH"
+msgid "刷新列表"
+msgstr "Refresh"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_CLOSE"
+msgid "关闭"
+msgstr "Close"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_READY"
+msgid "可以发出邀请 · 每 7 周期一次"
+msgstr "Invitation available · Once every 7 cycles"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_BALANCE"
+msgid "账户余额  ¥{0}"
+msgstr "Account balance  ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_SHORT_RULES"
+msgid "从时间裂口启航 · 1 周期抵达 · 优先停靠    详细规则可悬停查看"
+msgstr "Departs from the Temporal Tear · Arrives in 1 cycle · Priority docking. Hover for details."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_COUNT"
+msgid "已认识 {0} 位商人"
+msgstr "{0} known merchants"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_FAVOR"
+msgid "好感度  {0} / 100"
+msgstr "Affection  {0} / 100"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_AVAILABLE"
+msgid "可邀请 · 预计 1 周期内抵达"
+msgstr "Available · Arrival within 1 cycle"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_FEE"
+msgid "邀请费用"
+msgstr "Invitation fee"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_WORLD"
+msgid "星球 #{0}"
+msgstr "World #{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_DOCKED"
+msgid "停靠在{0} · 约 {1} 周期后离港；返回时间裂口后才可邀请。"
+msgstr "Docked at {0} · Departs in about {1} cycles. Can be invited after returning to the Temporal Tear."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_SCHEDULED"
+msgid "已安排前往{0} · {1} 周期后启航，约 {2} 周期后抵达；本次航程结束返回裂口后才可邀请。"
+msgstr "Scheduled for {0} · Launches in {1} cycles and arrives in about {2} cycles. Can be invited after completing this trip and returning to the tear."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_TRAVELING"
+msgid "正在前往{0} · 约 {1} 周期后抵达；本次航程结束返回裂口后才可邀请。"
+msgstr "Traveling to {0} · Arrives in about {1} cycles. Can be invited after completing this trip and returning to the tear."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_RETURNING"
+msgid "正在返回时间裂口 · 约 {0} 周期后抵达，之后可邀请（仍需满足冷却和余额要求）。"
+msgstr "Returning to the Temporal Tear · Arrives in about {0} cycles, then can be invited subject to cooldown and funds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_EXIT_WAIT"
+msgid "已离港，正在等待时间裂口航线；完成返航后才可邀请。"
+msgstr "Departed and waiting for a route to the Temporal Tear. Can be invited after returning."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_WAITING"
+msgid "正在{0}附近等待可用泊位或改道 · 抵达时间待定；结束航程返回裂口后才可邀请。"
+msgstr "Waiting near {0} for a berth or rerouting · Arrival time pending. Can be invited after finishing the trip and returning to the tear."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_IDLE"
+msgid "当前无在途或停靠行程。"
+msgstr "No active voyage or docked visit."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_BUTTON"
+msgid "高资邀请"
+msgstr "Premium invitation"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_FEE"
+msgid "高资费用  ¥{0}"
+msgstr "Premium fee  ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_RULES"
+msgid "高资邀请费用为普通邀请的 10 倍，与普通邀请共用 7 周期冷却。可调来正在航行、等待、返航或停靠其他星球的商人，从当前位置出发，1 周期后优先抵达。沿用现有货物与剩余额度；已停靠当前星球时无需邀请。"
+msgstr "Costs 10 times the standard fee and shares its 7-cycle cooldown. Charters merchants in transit, waiting, returning or docked at other worlds. Departs from the current position and arrives with priority in 1 cycle. Preserves existing stock and remaining quotas. Merchants already docked here need no invitation."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_NORMAL_STATUS"
+msgid "普通邀请：{0}"
+msgstr "Standard invitation: {0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_ALREADY_HERE"
+msgid "商人已停靠当前星球，可直接交易，无需邀请。"
+msgstr "Already docked at this world and available for trade. No invitation needed."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_BENEFITS"
+msgid "高资礼遇 · 本次到访买入价 88 折 · 基础货量增加 50%（按件商品向上取整）"
+msgstr "Premium benefits · 12% off purchases this visit · 50% more base stock (countable items rounded up)"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_REFUNDED"
+msgid "{0}的邀请未能送达目标星球，已退还 ¥{1}；本次邀请冷却已返还（不影响后续邀请）。"
+msgstr "{0} could not reach the requested world. ¥{1} has been refunded and this invitation's cooldown released without affecting later invitations."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_FULL_RETURN"
+msgid "星图名额已满，请等待商人返航；当前没有可取消的未启航计划。"
+msgstr "The star map is full. Wait for a merchant to return; there is no unlaunched itinerary to cancel."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_TERMS"
+msgid "高资到访至少停留 5～10 周期（随好感度提高）；双方额度上限至少提高 50%，首次高资邀请后可售余款至少为邀请费的两倍。同一次到访仅提升一次。买入享 88 折；为防止即买即卖套利，商人收购价可能同步降低，请核对两侧报价。目标失效或未能完成到港时退费并返还本次冷却。"
+msgstr "Premium visits last at least 5–10 cycles based on affection. Both quota limits increase by at least 50%; available selling credit after the first premium invitation is at least twice its fee. Bonuses apply once per visit. Purchases receive 12% off. Procurement prices may also decrease to prevent immediate resale profit; check both quotes. Failed docking refunds the fee and this invitation's cooldown."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVITE_PREMIUM_SUMMARY"
+msgid "高资礼遇：买入 88 折 · 货量与额度提升 · 收购价可能同步降低"
+msgstr "Premium: 12% off purchases · More stock and credit · Procurement quotes may also decrease"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_BUTTON"
+msgid "商队投资"
+msgstr "Invest"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_TITLE"
+msgid "商队投资"
+msgstr "Caravan investments"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_BALANCE"
+msgid "可用余额 ¥{0}   ·   进行中 {1} / 6   ·   锁定本金 ¥{2}"
+msgstr "Available ¥{0}   ·   Active {1} / 6   ·   Locked principal ¥{2}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_OFFERS"
+msgid "投资机会"
+msgstr "Opportunities"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CONTRACTS"
+msgid "我的合约"
+msgstr "My contracts"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_INTRO"
+msgid "出资支持商人旗下商队独立远航，不影响正常到访。先查看合约再确认出资；收益随行情与航路事件变化，可能亏损。"
+msgstr "Fund an independent expedition operated by a known merchant. Ordinary visits continue as usual. Review the contract before funding: market prices and route events can produce a loss."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RULES"
+msgid "【出资与期限】\n可选本金 ¥10,000、¥50,000、¥100,000、¥250,000 或 ¥500,000。每位商人的单笔上限由好感度决定，从 ¥100,000 提升至 ¥500,000。稳健、均衡、进取航线分别为 7、14、21 周期。每位商人同时承接 1 份合约，全殖民地最多 6 份；结算后该商人冷却 7 周期。\n\n【实际经营】\n最多 80% 本金按签约时的实际市场参考价采购该商人的经营货物，8% 支付运保费用，其余作为备用金。到期首次结算时按当时实际行情销售，叠加经营加成和航路事件损益：风暴与市场低迷压低售价，海盗按回款索要一成赎金，运力紧张追加支出，关卡扣检使航程延长 3 周期；顺风与拾获残骸带来额外回款，抢购热潮则会推高售价。货单、采购价与航路事件随合约保留，打开界面与读档不重抽；航程过半后商队会在群聊传回航路回报。\n\n【分红与风险】\n回收货款加备用金先扣除本金，正利润的 30% 付给商人，玩家获得其余 70%；发生亏损则从本金扣除。运保协议将稳健／均衡／进取的最大亏损限制为本金的 20%／35%／50%，玩家利润上限分别为 12%／25%／45%。超出分红上限的部分归商队，触及亏损下限的部分由运保补足。预估收益假设行情不变、航路平稳，不是保本承诺。\n\n【结算】\n确认即扣除本金，期间不可取消或提前取款。到期自动返还剩余本金与分红，亏损时返还金额可能低于本金。暂停时不推进期限，长时间跳过则按恢复模拟后首次结算的实际行情处理。保存最近 32 份已结算合约。"
+msgstr "Funding and term\nChoose ¥10,000, ¥50,000, ¥100,000, ¥250,000 or ¥500,000. Each merchant's limit rises from ¥100,000 to ¥500,000 with affection. Cautious, balanced and venturesome plans last 7, 14 and 21 cycles. One active contract per merchant; six per colony. The merchant has a 7-cycle cooldown after settlement.\n\nOperations\nUp to 80% of principal purchases the merchant's goods at current reference prices. Transport and insurance cost 8%; unused funds remain in reserve. Goods sell at actual prices when settlement is processed after maturity, adjusted by the merchant's operating margin and route events: storms and market slumps depress sale prices, pirates exact a tenth of the proceeds as ransom, transport shortages add costs, and checkpoint holds extend the voyage by 3 cycles, while tailwinds, salvaged wreckage and buying frenzies bring extra proceeds. Cargo, purchase quotes and events are saved; opening the window or reloading cannot reroll them, and halfway through the voyage the caravan posts the route report in the group chat.\n\nProfit and loss\nSale revenue plus reserve is compared with principal. The merchant receives 30% of positive operating profit and the investor receives 70%. Losses reduce principal. Insurance limits losses to 20%/35%/50%; investor profits are capped at 12%/25%/45% for the three plans. Insurance covers losses beyond the floor; profits above the cap go to the caravan. Estimates assume unchanged markets and a normal route, and do not guarantee principal.\n\nSettlement\nSigning deducts principal immediately. No early cancellation or withdrawal. Remaining principal and dividends return automatically; losses may reduce the return below principal. Pausing stops the term. Time jumps settle at the first available actual quote after simulation resumes. The latest 32 completed contracts are retained."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REFRESH"
+msgid "刷新"
+msgstr "Refresh"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RULES_BUTTON"
+msgid "投资规则"
+msgstr "Rules"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CLOSE"
+msgid "关闭"
+msgstr "Close"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_UNKNOWN"
+msgid "尚无可承接投资的已认识商人。"
+msgstr "No known merchant is available to undertake an investment."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EMPTY"
+msgid "尚无投资合约。"
+msgstr "No investment contracts yet."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REVIEW"
+msgid "查看合约"
+msgstr "Review terms"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_OFFER_TERMS"
+msgid "期限 {0} 周期 · 好感度 {1} / 100 · 单笔上限 ¥{2}"
+msgstr "Term {0} cycles · Affection {1} / 100 · Limit ¥{2}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REVIEW_HINT"
+msgid "可承接投资；查看货单、收益预估及亏损上限后再确认。"
+msgstr "Available. Review the cargo, estimated profit and maximum loss before signing."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CONTRACT_TITLE"
+msgid "#{0} · {1} · {2}"
+msgstr "#{0} · {1} · {2}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_DETAILS"
+msgid "合约详情"
+msgstr "Contract details"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RESULT"
+msgid "已结算 · 到账 ¥{0} · 本次盈亏 ¥{1}"
+msgstr "Settled · Paid ¥{0} · Profit/loss ¥{1}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PROGRESS"
+msgid "{0} · 剩余 {1} 周期 · 本金 ¥{2}"
+msgstr "{0} · {1} cycles remaining · Principal ¥{2}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_DAMAGE"
+msgid "航路回报：遭遇风暴，部分货物损耗；按运保协议限制最终亏损。"
+msgstr "Route report: a storm damaged part of the cargo. Insurance limits the final loss."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_PIRATES"
+msgid "航路回报：航程中遭海盗拦截，缴纳赎金换得放行；赎金按货物回款的一成扣除。"
+msgstr "Route report: pirates intercepted the caravan; a ransom of one tenth of the cargo proceeds bought safe passage."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_SLUMP"
+msgid "航路回报：目的地市场供过于求，售价承压，回款缩水。"
+msgstr "Route report: the destination market was oversupplied, pressing sale prices and shrinking proceeds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_CUSTOMS"
+msgid "航路回报：中途受关卡盘查扣检，航程延长 3 周期，结算相应推迟。"
+msgstr "Route report: a checkpoint hold delayed the voyage by 3 cycles; settlement is postponed accordingly."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_DELAY"
+msgid "航路回报：运力紧张，追加支出从货物回款中扣除。"
+msgstr "Route report: transport shortages reduced cargo proceeds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_TAILWIND"
+msgid "航路回报：顺风顺水，商队获得额外销售回款。"
+msgstr "Route report: favorable conditions brought extra sales proceeds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_SALVAGE"
+msgid "航路回报：途中拾获无主货物残骸，变卖所得计入回款。"
+msgstr "Route report: the caravan salvaged unclaimed wreckage along the way; its sale is added to the proceeds."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_BOOM"
+msgid "航路回报：目的地掀起抢购热潮，货物售价水涨船高。"
+msgstr "Route report: a buying frenzy swept the destination, driving sale prices up."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EVENT_NORMAL"
+msgid "航路回报：本次航行平稳，按实际行情结算。"
+msgstr "Route report: normal conditions. Settlement follows actual market prices."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_AWAITING_REPORT"
+msgid "商队尚未传回航路消息。"
+msgstr "Awaiting a route report from the caravan."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_BUYING"
+msgid "采购整备"
+msgstr "Procuring cargo"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SAILING"
+msgid "远航中"
+msgstr "Under way"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SELLING"
+msgid "销售货物"
+msgstr "Selling cargo"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RETURNING"
+msgid "返航结算中"
+msgstr "Returning and settling"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_BACK"
+msgid "返回"
+msgstr "Back"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CARGO"
+msgid "{0} · {1} {2} · 采购单价 ¥{3} · 货款 ¥{4}"
+msgstr "{0} · {1} {2} · Purchase quote ¥{3} · Cost ¥{4}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_TERMS"
+msgid "承接商人：{0}\n航线：{1}\n出资本金：¥{2}\n预计到期：第 {3} 周期\n\n行情不变、航路平稳时预计净收益：¥{4}\n最大可能亏损：¥{5}\n最高可获净收益：¥{6}\n运保费用：¥{7}\n备用金：¥{8}\n\n【采购货单】\n{9}"
+msgstr "Merchant: {0}\nPlan: {1}\nPrincipal: ¥{2}\nMaturity: cycle {3}\n\nEstimated net profit with unchanged markets and a normal route: ¥{4}\nMaximum possible loss: ¥{5}\nMaximum net profit: ¥{6}\nTransport and insurance: ¥{7}\nCash reserve: ¥{8}\n\nPurchase cargo\n{9}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_DISCLAIMER"
+msgid "预估不是承诺，可能损失部分本金。正经营利润由玩家获得 70%、商人获得 30%，并受合约上下限约束。确认出资后本金锁定，不能提前取回；到期自动结算。实际采购与销售不从殖民地仓库取放货物。"
+msgstr "The estimate is not a promise: principal may be partly lost. Positive operating profit is split 70% to the investor and 30% to the merchant, subject to contract limits. Signing locks the principal until automatic settlement. Expedition procurement and sales do not move goods into or out of colony storage."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_LEDGER"
+msgid "【实际结算账单】\n货物销售回款：¥{0}\n商人分红：¥{1}\n运保赔付：¥{2}\n超出分红上限归商队：¥{3}\n实际到账：¥{4}\n本次净盈亏：¥{5}"
+msgstr "Settlement ledger\nCargo sales revenue: ¥{0}\nMerchant profit share: ¥{1}\nInsurance payment: ¥{2}\nExcess profit retained by caravan: ¥{3}\nPaid to account: ¥{4}\nNet profit/loss: ¥{5}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CONFIRM_TITLE"
+msgid "确认商队投资"
+msgstr "Confirm caravan investment"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CONFIRM"
+msgid "确认出资"
+msgstr "Fund expedition"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_INVALID"
+msgid "投资金额、航线或目标无效。"
+msgstr "Invalid investment amount, plan or origin."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_MERCHANT_BUSY"
+msgid "这位商人已承接一份尚未结算的投资。"
+msgstr "This merchant already has an active investment."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_FULL"
+msgid "已有 {0} 份进行中的投资，请等待结算。"
+msgstr "{0} investments are active. Wait for a settlement."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_COOLDOWN"
+msgid "这位商人还需 {0} 周期才能再次承接投资。"
+msgstr "This merchant can accept another investment in {0} cycles."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_LIMIT"
+msgid "超过这位商人的单笔上限 ¥{0}，可提高好感度解锁更多额度。"
+msgstr "Exceeds this merchant's ¥{0} limit. Higher affection unlocks more capacity."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_NO_MONEY"
+msgid "可用余额不足以支付这笔本金。"
+msgstr "Insufficient available funds for this principal."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_NO_CARGO"
+msgid "当前没有足够的可采购货物，无法建立合约。"
+msgstr "Not enough eligible cargo can be procured to form a contract."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_STALE"
+msgid "合约条件或报价已变化，请重新查看后再确认出资。"
+msgstr "Terms or prices changed. Review a fresh contract before funding."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SIGNED"
+msgid "已向{0}的商队出资 ¥{1}，预计第 {2} 周期到期。"
+msgstr "Funded {0}'s caravan with ¥{1}. Matures at cycle {2}."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PAID"
+msgid "{0}的投资已结算，到账 ¥{1}，净盈亏 ¥{2}。"
+msgstr "{0}'s investment settled. Paid ¥{1}; net profit/loss ¥{2}."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_UNAVAILABLE"
+msgid "当前交易状态尚未就绪，请稍后重试。"
+msgstr "Trading is not ready yet. Try again shortly."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PLAN_0"
+msgid "稳健 · 7 周期"
+msgstr "Cautious · 7 cycles"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PLAN_1"
+msgid "均衡 · 14 周期"
+msgstr "Balanced · 14 cycles"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PLAN_2"
+msgid "进取 · 21 周期"
+msgstr "Venturesome · 21 cycles"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RULES_HINT"
+msgid "点击“投资规则”查看期限、资金分配、分红和风险上限。"
+msgstr "Open Rules for terms, allocation, profit sharing and risk limits."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ORIGIN"
+msgid "行情结算星球：{0}"
+msgstr "Pricing origin: {0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTLED_AT"
+msgid "实际结算：第 {0} 周期"
+msgstr "Actually settled at cycle {0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_AVAILABLE_CASH"
+msgid "可用余额"
+msgstr "Available balance"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_LOCKED"
+msgid "投资锁定本金"
+msgstr "Locked principal"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REALIZED"
+msgid "已结算合约净盈亏"
+msgstr "Retained contract profit/loss"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ACTIVE_COUNT"
+msgid "进行中 {0} / {1}"
+msgstr "Active {0} / {1}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PORTFOLIO"
+msgid "投资概览"
+msgstr "Portfolio"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PORTFOLIO_HINT"
+msgid "上方盈亏汇总最近保留的已结算合约。进行中的本金仍处于锁定状态，到期自动结算。"
+msgstr "The headline profit total covers retained settled contracts. Active principal remains locked until automatic settlement."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CHART_KEY"
+msgid "估值线仅供观察，并非已到账收益；以到期结算账单为准。"
+msgstr "The valuation curve is indicative, not money already paid. The final settlement ledger determines the return."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CHOOSE_MERCHANT"
+msgid "选择承接商人"
+msgstr "Choose a merchant"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SHORT_INTRO"
+msgid "选择商人查看图表与货单，再确认出资。"
+msgstr "Review the chart and cargo before funding."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTINGS"
+msgid "出资设置"
+msgstr "Investment setup"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ROUTE"
+msgid "远航方案"
+msgstr "Expedition plan"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PRINCIPAL"
+msgid "出资本金"
+msgstr "Principal"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RISK_PAIR"
+msgid "收益上限  +{0}%\n最大亏损  −{1}%"
+msgstr "Profit cap  +{0}%\nMaximum loss  −{1}%"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTINGS_HINT"
+msgid "期限从确认出资起计算。预估收益不保证本金，签约后不能提前取回。"
+msgstr "The term starts when funding is confirmed. Returns are not guaranteed and principal cannot be withdrawn early."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_READY_SHORT"
+msgid "可出资 · 查看图表与合约"
+msgstr "Available · Review chart and terms"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CONTRACT_TAG"
+msgid "合约 #{0} · {1}"
+msgstr "Contract #{0} · {1}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PAID_VALUE"
+msgid "已到账  ¥{0}"
+msgstr "Paid  ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ESTIMATED_VALUE"
+msgid "当前估值  ¥{0}"
+msgstr "Current valuation  ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EXPECTED_PROFIT"
+msgid "平稳行情预估净收益"
+msgstr "Estimated net profit, normal conditions"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_NET_RESULT"
+msgid "已结算净盈亏"
+msgstr "Settled net profit/loss"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CURRENT_PROFIT"
+msgid "最近记录估值盈亏"
+msgstr "Last recorded valuation profit/loss"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_MAX_LOSS"
+msgid "最大可能亏损"
+msgstr "Maximum possible loss"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTLED_CAPTION"
+msgid "实际结算周期"
+msgstr "Actual settlement cycle"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_MATURITY"
+msgid "合约到期周期"
+msgstr "Maturity cycle"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CYCLE_NUMBER"
+msgid "第 {0} 周期"
+msgstr "Cycle {0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_AWAITING_SIGNATURE"
+msgid "待确认出资"
+msgstr "Awaiting funding"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTLED_SHORT"
+msgid "已自动结算"
+msgstr "Settled automatically"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CARGO_INDEX"
+msgid "货物行情指数 · 采购价 = 100"
+msgstr "Cargo market index · Purchase = 100"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_VALUE_HISTORY"
+msgid "合约估值走势"
+msgstr "Contract valuation history"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SWITCH_VALUE"
+msgid "查看估值走势"
+msgstr "View valuation"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SWITCH_MARKET"
+msgid "查看货物行情"
+msgstr "View cargo market"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_INDEX_POINT"
+msgid "第 {0} 周期 · 货物指数 {1}"
+msgstr "Cycle {0} · Cargo index {1}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_VALUE_POINT"
+msgid "第 {0} 周期 · 估值 ¥{1} · 盈亏 ¥{2}"
+msgstr "Cycle {0} · Value ¥{1} · Profit/loss ¥{2}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_INDEX_NOTE"
+msgid "基于货单的实际历史参考价，不代表未来收益；缺失记录不补造。"
+msgstr "Based on actual historical cargo reference quotes, not future returns. Missing records are not reconstructed."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_VALUE_NOTE"
+msgid "彩线为记录估值，蓝灰线为本金；旧合约从更新后开始记录。"
+msgstr "Colored line: recorded valuation. Blue-gray line: principal. Older contracts begin recording after this update."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_NO_CURVE"
+msgid "尚无历史记录，推进周期后积累走势。"
+msgstr "No history yet. More observations appear as cycles advance."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SIGN_HINT"
+msgid "可能亏损 · 确认后锁定本金，不能提前取回"
+msgstr "Losses are possible · Funding locks principal until maturity"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_FUND_AMOUNT"
+msgid "确认出资 ¥{0}"
+msgstr "Fund ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTLEMENT_SUMMARY"
+msgid "结算账单"
+msgstr "Settlement ledger"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ALLOCATION"
+msgid "资金分配"
+msgstr "Fund allocation"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CARGO_COST"
+msgid "采购货款"
+msgstr "Cargo cost"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_FREIGHT"
+msgid "运保费用"
+msgstr "Transport and insurance"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RESERVE"
+msgid "备用资金"
+msgstr "Cash reserve"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_MAX_GAIN"
+msgid "净收益上限"
+msgstr "Net profit cap"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PROFIT_SHARE"
+msgid "正经营利润：玩家 70% · 商人 30%"
+msgstr "Positive operating profit: investor 70% · merchant 30%"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REVENUE"
+msgid "销售回款"
+msgstr "Sales proceeds"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_BONUS"
+msgid "意外回款"
+msgstr "Salvage proceeds"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_TOLL"
+msgid "海盗赎金"
+msgstr "Pirate ransom"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_MERCHANT_SHARE"
+msgid "商人分红"
+msgstr "Merchant share"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_INSURANCE"
+msgid "运保赔付"
+msgstr "Insurance payout"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CAP_WITHHELD"
+msgid "超额归商队"
+msgstr "Excess to caravan"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PAID_CAPTION"
+msgid "实际到账"
+msgstr "Paid to account"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_CARGO_TABLE"
+msgid "采购货单"
+msgstr "Cargo manifest"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_GOOD"
+msgid "货物"
+msgstr "Cargo"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_QUANTITY"
+msgid "数量"
+msgstr "Quantity"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SALE_UNIT"
+msgid "单位净回款"
+msgstr "Net per original unit"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PURCHASE_UNIT"
+msgid "采购单价"
+msgstr "Unit purchase price"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PREVIEW_NOTE"
+msgid "行情曲线展示已发生的报价，不绘制未来收益预测。确认前请核对本金、最大亏损和到期时间。"
+msgstr "The curve shows observed quotes, not a future return forecast. Check principal, maximum loss and maturity before funding."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_RISK_INLINE"
+msgid "收益上限 +{0}% · 最大亏损 −{1}%"
+msgstr "Profit cap +{0}% · Maximum loss −{1}%"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PRINCIPAL_SHORT"
+msgid "本金 ¥{0}"
+msgstr "Principal ¥{0}"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ESTIMATE_CAPTION"
+msgid "当前估值"
+msgstr "Current valuation"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_PNL_SHORT"
+msgid "盈亏 ¥{0} · {1}%"
+msgstr "P/L ¥{0} · {1}%"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_REMAINING_SHORT"
+msgid "剩余 {0} 周期"
+msgstr "{0} cycles remaining"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_ACTIVE_TOTAL_VALUE"
+msgid "活动合约总估值"
+msgstr "Active contract value"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_UNREALIZED"
+msgid "未结算盈亏"
+msgstr "Unrealized profit/loss"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_SETTLED_TAB"
+msgid "已结算"
+msgstr "Settled"
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EMPTY_ACTIVE"
+msgid "暂无进行中的投资。已完成的合约可在“已结算”中查看。"
+msgstr "No active investments. Completed contracts are available in Settled."
+
+msgctxt "STRINGS.UI.STORAGENETWORK_TRADING.INVEST_EMPTY_SETTLED"
+msgid "暂无已结算合约。投资到期后会自动归档至此，保留最近 32 份。"
+msgstr "No settled contracts yet. Investments are archived here automatically at maturity. The latest 32 are retained."

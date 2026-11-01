@@ -17,6 +17,7 @@ namespace StorageNetwork.Trading
         public int LastTipDay = -1;
         public double LastMerchantTipCycle = -1;
         public int MerchantTipEdition;
+        public string MerchantTipSnapshot;
 
         internal bool UpdateMerchantTips(double cycle, IReadOnlyList<TradingGood> catalog)
         {
@@ -26,6 +27,14 @@ namespace StorageNetwork.Trading
             if (LastMerchantTipCycle < 0 && MerchantTips.Count > 0)
                 LastMerchantTipCycle = MerchantTips.Values.Max(t => t.Cycle);
             bool due = LastMerchantTipCycle < 0 || cycle >= LastMerchantTipCycle + 7;
+            string snapshot = null;
+            if (FleetEnabled)
+            {
+                // New route, changed ETA/destination, or a new market day replaces stale tips.
+                snapshot = day + "|" + UpcomingVisit?.RouteKey + "|" + UpcomingVisit?.ExpectedCycle + "|" +
+                    UpcomingVisit?.WorldId + "|" + string.Join(",", Suppliers.Where(s => s.Departure > cycle).Select(s => s.Id).OrderBy(id => id));
+                due |= snapshot != MerchantTipSnapshot;
+            }
             if (!due && day == LastTipDay) return false;
             LastTipDay = day;
             bool changed = false;
@@ -36,14 +45,15 @@ namespace StorageNetwork.Trading
             var live = Suppliers.Where(s => s.Departure > cycle).OrderBy(s => s.Id).ToList();
             if (live.Count == 0) return changed;
             LastMerchantTipCycle = cycle;
+            MerchantTipSnapshot = snapshot;
             int window = MerchantTipEdition++;
             MerchantTips.Clear();
-            // One batch per seven elapsed cycles, with at most two speakers.
-            foreach (int offset in new[] { 0, 2 }.Distinct())
+            // Each docked merchant carries the latest fleet news; legacy markets retain two speakers.
+            var speakers = FleetEnabled ? live : new[] { 0, 2 }.Select(offset => live[(window % live.Count * 3 + offset) % live.Count]).Distinct().ToList();
+            foreach (var supplier in speakers)
             {
-                var supplier = live[(window % live.Count * 3 + offset) % live.Count];
                 if (MerchantTips.TryGetValue(supplier.Id, out var prior) && prior.Window == window) continue;
-                if (MerchantTips.Values.Count(t => t.Window == window) >= 2) break;
+                if (!FleetEnabled && MerchantTips.Values.Count(t => t.Window == window) >= 2) break;
                 var tip = new TradingMerchantTip { SupplierId = supplier.Id, Window = window, Cycle = cycle,
                     Expires = Math.Min(supplier.Departure, cycle + 7) };
                 if (FleetEnabled && UpcomingVisit?.Visitor != null)
@@ -52,10 +62,10 @@ namespace StorageNetwork.Trading
                             UpcomingVisit.DestinationName ?? TradingText.Argument(UpcomingVisit.WorldId),
                             TradingText.Argument(UpcomingVisit.LaunchCycle + 1, "0.0"),
                             TradingText.Argument(UpcomingVisit.ExpectedCycle + 1, "0.0"),
-                            TradingPersonas.Specialty(UpcomingVisit.Visitor.Specialty)) });
+                            TradingPersonas.Specialty(UpcomingVisit.Visitor)) });
                 else if (UpcomingVisit?.Visitor != null)
                     tip.Articles.Add(new TradingWeeklyArticle { Title = WeeklyText("TIP_ROUTE_TITLE"),
-                        Body = WeeklyText("TIP_ROUTE_" + window % 2, TradingPersonas.Specialty(UpcomingVisit.Visitor.Specialty),
+                        Body = WeeklyText("TIP_ROUTE_" + window % 2, TradingPersonas.Specialty(UpcomingVisit.Visitor),
                             TradingText.Argument(UpcomingVisit.ExpectedCycle + 1, "0.0")) });
                 var goods = catalog.Where(g => supplier.Stock.TryGetValue(g.Id, out double amount) && amount > 0)
                     .OrderBy(g => g.Id, StringComparer.Ordinal).ToList();

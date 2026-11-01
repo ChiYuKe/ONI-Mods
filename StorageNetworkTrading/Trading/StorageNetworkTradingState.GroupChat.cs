@@ -28,7 +28,7 @@ namespace StorageNetwork.Trading
             if (string.IsNullOrEmpty(text) || text.Length > 2000) return GroupChatStatus = GroupText("GROUP_INPUT_LIMIT");
             Refresh(worldId);
             market.GroupChat = market.GroupChat ?? new TradingGroupChat();
-            var responders = market.GroupChat.Route(text, market.Suppliers, Cycle, settings.ReplyProbability, () => UnityEngine.Random.value, catalog);
+            var responders = market.GroupChat.Route(text, LocalVisitors(worldId), Cycle, settings.ReplyProbability, () => UnityEngine.Random.value, catalog);
             market.GroupChat.ConversationState ??= new TradingConversationState();
             market.GroupChat.ConversationState.Observe(text, market.GroupChat.FocusSupplierId, catalog);
             market.GroupChat.Add(new TradingGroupMessage { Player = true, SupplierId = -1, Text = text, Cycle = Cycle });
@@ -81,13 +81,15 @@ namespace StorageNetwork.Trading
                 {
                     if (generation != groupChatGeneration) yield break;
                     Refresh(worldId);
-                    var supplier = market.Suppliers.Find(s => s.Id == id && s.Departure > Cycle);
+                    var supplier = LocalVisitors(worldId).Find(s => s.Id == id);
                     if (supplier == null) continue;
                     var context = TradingDialogueContexts.Build(market, supplier, catalog, Cycle);
-                    var roster = market.Suppliers.Select(s => new { s.Id, Name = TradingText.Render(s.Name), s.Specialty,
+                    var roster = LocalVisitors(worldId).Select(s => new { s.Id, Name = TradingText.Render(s.Name), s.Specialty,
                         Temperament = TradingText.Render(s.Persona?.Public?.Temperament), RemainingCycles = Math.Max(0, s.Departure - Cycle) }).ToArray();
                     var live = new { WorldId = worldId, supplier.Arrival, supplier.Departure, RemainingCycles = supplier.Departure - Cycle,
                         supplier.BuyLimit, supplier.SellLimit, supplier.Bought, supplier.Sold,
+                        RemainingPurchaseBudget = TradingMarket.RemainingBuyBudget(supplier),
+                        RemainingSupplyBudget = TradingMarket.RemainingSellBudget(supplier),
                         Profile = TradingText.Render(ProfileName(supplier)), Preference = TradingText.Render(TradingMarket.PreferenceName(supplier)),
                         RelationshipBenefits = TradingText.Render(TradingRelationships.Card(supplier)),
                         MarketEvent = TradingText.Render(TradingMarket.EventName(supplier.Specialty, Cycle)),
@@ -106,7 +108,7 @@ namespace StorageNetwork.Trading
                         yield return request.SendWebRequest();
                         if (generation != groupChatGeneration) yield break;
                         // Ignore answers from visitors who have left during the request.
-                        if (!market.Suppliers.Any(s => s.Id == id && s.Departure > Cycle)) continue;
+                        if (!LocalVisitors(worldId).Any(s => s.Id == id)) continue;
                         string reply = request.result == UnityWebRequest.Result.Success ? TradingAiChatProtocol.Reply(request.downloadHandler.text) : null;
                         reply = TradingAiChatProtocol.CleanReply(reply, TradingText.Render(supplier.Name), supplier.Id);
                         if (reply == "[NO_REPLY]") continue;

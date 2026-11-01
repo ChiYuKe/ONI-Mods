@@ -67,7 +67,7 @@ namespace StorageNetwork.Trading
                 state = (1m - stockRatio) * 0.02m;
             }
             else if (!playerBuys && supplier.BuyLimit > 0)
-                state = -Math.Max(0, Math.Min(1, supplier.Bought / supplier.BuyLimit)) * 0.02m;
+                state = -(1m - TradingMarket.RemainingBuyBudget(supplier) / supplier.BuyLimit) * 0.02m;
             return 1m + wave + state;
         }
     }

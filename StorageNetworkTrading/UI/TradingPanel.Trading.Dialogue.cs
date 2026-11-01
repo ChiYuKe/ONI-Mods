@@ -103,7 +103,7 @@ namespace StorageNetworkTrading.UI
             portraitLayout.minWidth = portraitLayout.preferredWidth = 44;
             portraitLayout.minHeight = portraitLayout.preferredHeight = 44;
             portrait.GetComponent<StorageNetworkTradingPortrait>().Bind(supplier);
-            var name = CreateAmountModalText(identity.transform, supplier.Name + "\n" + StorageNetworkTradingState.SpecialtyName(supplier.Specialty), 15, FontStyles.Bold);
+            var name = CreateAmountModalText(identity.transform, supplier.Name + "\n" + StorageNetworkTradingState.SpecialtyName(supplier), 15, FontStyles.Bold);
             name.color = StorageNetworkPanelPalette.BodyText;
             name.GetComponent<LayoutElement>().flexibleWidth = 1;
             AddAmountModalButton(identity.transform, TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_43286F5234E0"), 84, () => ShowTradingIdentityCard(supplierId, true));

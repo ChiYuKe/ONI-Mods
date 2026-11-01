@@ -7,7 +7,7 @@ namespace StorageNetwork.Trading
         internal const int MaximumVisitCycles = 30;
         private static readonly decimal[] Rates = { 0.65m, 1.35m, 0.75m, 1.20m, 1.50m, 1m, 0.90m, 0.80m };
         internal static int Temperament(TradingSupplier supplier) => new Random(TradingCharacters.Find(supplier)?.AppearanceSeed ??
-            unchecked(supplier.Id * 15485863 ^ 0x56af)).Next(8);
+            unchecked(TradingMarket.IdentitySeed(supplier) * 15485863 ^ 0x56af)).Next(8);
         internal static decimal GrowthRate(TradingSupplier supplier)
         {
             if (supplier.CharacterId == "greyfinch") return 0.60m;
@@ -84,7 +84,10 @@ namespace StorageNetwork.Trading
                 TradingText.Argument(Math.Floor(Favor(supplier) / 20m) * 10, "0"), TradingText.Argument(MinimumVisitCycles(supplier)),
                 TradingText.Argument(supplier.Relationship?.SuccessfulTrades ?? 0),
                 TradingText.Argument((1m - (supplier.DialogueNegotiated ? supplier.DialoguePriceFactor : CooperationFactor(supplier, supplier.Relationship ?? new TradingDialogueMemory()))) * 100m, "0.##"),
-                TradingText.Argument(MaximumVisitCycles));
+                TradingText.Argument(MaximumVisitCycles)) + "\n" + TradingText.Ref(
+                    "STRINGS.UI.STORAGENETWORK_TRADING.REL_STOCK",
+                    TradingText.Argument(100m + Favor(supplier), "0.#"),
+                    TradingText.Argument(10m + Favor(supplier) * .2m, "0.#"));
         }
     }
     internal sealed partial class TradingMarket

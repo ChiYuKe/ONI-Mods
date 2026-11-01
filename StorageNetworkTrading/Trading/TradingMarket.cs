@@ -63,6 +63,7 @@ namespace StorageNetwork.Trading
                     supplier.Arrival = supplier.Departure = cycle;
                 }
                 else TradingCharacters.Assign(supplier, Suppliers, cycle);
+                if (!AssignMerchantForVisit(supplier, cycle, catalog)) continue;
                 TradingRelationships.RollVisit(this, supplier);
                 TradingRelationships.Initialize(this, supplier);
                 TradingDialogue.Assign(supplier);
@@ -94,26 +95,62 @@ namespace StorageNetwork.Trading
 
         private static void FillStock(TradingSupplier supplier, IReadOnlyList<TradingGood> catalog, Random random)
         {
-            List<TradingGood> choices = catalog.Where(g => g.Category == supplier.Specialty).ToList();
             bool character = TradingCharacters.Find(supplier) != null;
+            List<TradingGood> choices = catalog.Where(g => TradesCategory(supplier, g.Category)).ToList();
             if (character)
-                choices = choices.OrderByDescending(g => g.BasePrice).Take(Math.Max(6, (choices.Count + 1) / 2)).ToList();
+                // Interleave independently shuffled categories so large material pools
+                // cannot crowd food, seeds and equipment out of the mixed cargo.
+                choices = choices.GroupBy(g => g.Category).OrderBy(g => g.Key, StringComparer.Ordinal)
+                    .SelectMany(group => group.OrderBy(g => random.Next()).Select((good, rank) => new { good, rank }))
+                    .OrderBy(item => item.rank).Select(item => item.good).ToList();
             else if (Profile(supplier) == "Premium")
                 choices = choices.OrderByDescending(g => g.BasePrice).Take(Math.Max(16, (choices.Count + 1) / 2)).ToList();
             else if (Profile(supplier) == "Clearance")
                 choices = choices.OrderBy(g => g.BasePrice).Take(Math.Max(16, (choices.Count * 3 + 3) / 4)).ToList();
-            for (int i = 0; i < Math.Min(character ? 6 : 12, choices.Count); i++)
+            for (int i = 0; i < Math.Min(character ? 24 : 12, choices.Count); i++)
             {
-                int index = random.Next(i, choices.Count);
+                int index = character ? i : random.Next(i, choices.Count);
                 TradingGood good = choices[index];
                 choices[index] = choices[i];
                 choices[i] = good;
                 double quantity = good.ByUnit ? random.Next(5, 31) : random.Next(5, 31) * 100d;
                 if (Profile(supplier) == "Bulk") quantity *= 2;
                 else if (Profile(supplier) == "Premium") quantity *= 0.5;
-                if (character) quantity *= 0.4;
+                if (character) quantity *= 2;
+                // Gas consignments use rarity bands, independent of merchant profile.
+                if (good.Category == "Gas") quantity = GasInitialStock(good.Id, random);
                 supplier.Stock[good.Id] = good.ByUnit ? Math.Max(1, Math.Floor(quantity)) : quantity;
             }
+            if (supplier.Specialty == "Gas" && !supplier.Stock.ContainsKey("Oxygen") &&
+                catalog.Any(g => g.Id == "Oxygen" && g.Category == "Gas"))
+            {
+                // Reserve one of the existing cargo slots for oxygen rather than
+                // increasing the merchant's assortment beyond its normal limit.
+                if (supplier.Stock.Count >= (character ? 24 : 12))
+                    supplier.Stock.Remove(supplier.Stock.Keys.Last());
+                supplier.Stock["Oxygen"] = GasInitialStock("Oxygen", random);
+            }
+        }
+
+        internal static bool TradesCategory(TradingSupplier supplier, string category) =>
+            supplier != null && (supplier.Specialty == category || TradingCharacters.Find(supplier) != null);
+
+        internal static double GasInitialStock(string id, Random random)
+        {
+            int minimum, maximum;
+            switch (id)
+            {
+                case "Oxygen": case "ContaminatedOxygen": case "CarbonDioxide": case "Steam":
+                    minimum = 6500; maximum = 8000; break;
+                case "Hydrogen": case "Methane": case "ChlorineGas": case "EthanolGas": case "SourGas":
+                    minimum = 5000; maximum = 6400; break;
+                case "Helium": case "NiobiumGas": case "TungstenGas": case "SuperCoolantGas": case "IridiumGas":
+                    minimum = 2000; maximum = 3400; break;
+                default:
+                    // Other high-temperature vapours and unclassified mod gases.
+                    minimum = 3500; maximum = 4900; break;
+            }
+            return random.Next(minimum / 100, maximum / 100 + 1) * 100d;
         }
 
         public static decimal Price(TradingSupplier supplier, TradingGood good, double cycle, bool playerBuys)
@@ -131,6 +168,7 @@ namespace StorageNetwork.Trading
             // improve both quotes even when independent signals approach each other.
             baseBid = Math.Min(baseBid, baseAsk / 1.10m);
             decimal ask = Math.Max(0.02m, Math.Round(baseAsk * TradingRelationships.BuyFactor(supplier), 2));
+            if (supplier.PremiumInvited) ask = Math.Max(0.02m, Math.Round(ask * 0.88m, 2));
             decimal bid = Math.Max(0.01m, Math.Round(baseBid * TradingRelationships.SellFactor(supplier), 2));
             bid = Math.Min(bid, Math.Floor(ask / 1.06m * 100m) / 100m);
             return playerBuys ? ask : Math.Max(0.01m, bid);
@@ -138,7 +176,7 @@ namespace StorageNetwork.Trading
 
         public static string Profile(TradingSupplier supplier)
         {
-            switch (supplier.Id % 3)
+            switch (IdentitySeed(supplier) % 3)
             {
                 case 0: return "Bulk";
                 case 1: return "Clearance";
@@ -165,12 +203,12 @@ namespace StorageNetwork.Trading
         {
             var quote = new TradingQuote { SupplierId = supplier?.Id ?? -1, Good = good, Buy = buy, Requested = requested, Cycle = cycle };
             if (supplier == null || supplier.Departure <= cycle || !Suppliers.Contains(supplier)) quote.Reason = TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_9541A35779CD");
-            else if (supplier.Specialty != good.Category) quote.Reason = TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_650AC3BB985E");
+            else if (!TradesCategory(supplier, good.Category)) quote.Reason = TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_650AC3BB985E");
             else
             {
                 quote.UnitPrice = Price(supplier, good, cycle, buy);
                 quote.MaximumAmount = Maximum(supplier, good, cycle, buy, available);
-                decimal visitBudget = buy ? supplier.SellLimit - supplier.Sold : supplier.BuyLimit - supplier.Bought;
+                decimal visitBudget = buy ? TradingMarket.RemainingSellBudget(supplier) : TradingMarket.RemainingBuyBudget(supplier);
                 if ((double)(Math.Max(0m, visitBudget) / quote.UnitPrice) < available)
                     quote.LimitReason = TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_8CA5C4CA52A8", TradingText.Argument((object)((buy ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_019B711ECE85") : TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_36B3764D702D"))), null, 0), TradingText.Argument((object)(Math.Max(0m, visitBudget)), "0.0", 0));
                 if (buy && Balance < visitBudget && (double)(Math.Max(0m, Balance) / quote.UnitPrice) < available)
@@ -196,10 +234,10 @@ namespace StorageNetwork.Trading
 
         public double Maximum(TradingSupplier supplier, TradingGood good, double cycle, bool playerBuys, double available)
         {
-            if (supplier == null || supplier.Departure <= cycle || !Suppliers.Contains(supplier) || good.Category != supplier.Specialty ||
+            if (supplier == null || supplier.Departure <= cycle || !Suppliers.Contains(supplier) || !TradesCategory(supplier, good.Category) ||
                 double.IsNaN(available) || available <= 0) return 0;
             decimal price = Price(supplier, good, cycle, playerBuys);
-            decimal budget = playerBuys ? Math.Min(Balance, supplier.SellLimit - supplier.Sold) : supplier.BuyLimit - supplier.Bought;
+            decimal budget = playerBuys ? Math.Min(Balance, TradingMarket.RemainingSellBudget(supplier)) : TradingMarket.RemainingBuyBudget(supplier);
             double amount = Math.Min(available, (double)(Math.Max(0m, budget) / price));
             if (playerBuys)
                 amount = Math.Min(amount, supplier.Stock.TryGetValue(good.Id, out double stock) ? stock : 0);
@@ -213,13 +251,13 @@ namespace StorageNetwork.Trading
                 amount > Maximum(supplier, good, cycle, playerBuys, amount) + 0.000001d) return false;
             decimal executionPrice = Price(supplier, good, cycle, playerBuys);
             decimal total = executionPrice * (decimal)amount;
-            if (playerBuys ? total > Balance || total > supplier.SellLimit - supplier.Sold : total > supplier.BuyLimit - supplier.Bought)
+            if (playerBuys ? total > Balance || total > TradingMarket.RemainingSellBudget(supplier) : total > TradingMarket.RemainingBuyBudget(supplier))
                 return false;
             if (playerBuys)
             {
                 Balance -= total;
                 supplier.Sold += total;
-                supplier.Stock[good.Id] -= amount;
+                supplier.Stock[good.Id] = Math.Max(0, supplier.Stock[good.Id] - amount);
             }
             else
             {
@@ -251,6 +289,8 @@ namespace StorageNetwork.Trading
     internal sealed class TradingSupplier
     {
         public int VisitWorldId = -1;
+        public bool PremiumInvited;
+        public bool PremiumQuotaBoosted;
         public int Id;
         public string Name;
         public string CharacterId;
@@ -272,6 +312,8 @@ namespace StorageNetwork.Trading
         public int VisitMinimumCycles = 1;
         public double BaseDeparture;
         public decimal BaseBuyLimit, BaseSellLimit;
+        public string MerchantId;
+        public int IdentitySeed;
         public string Specialty;
         public double Arrival;
         public double Departure;
@@ -279,6 +321,7 @@ namespace StorageNetwork.Trading
         public decimal SellLimit;
         public decimal Bought;
         public decimal Sold;
+        public decimal RestoredBuyBudget, RestoredSellBudget;
         public Dictionary<string, double> Stock = new Dictionary<string, double>();
         public Dictionary<string, double> InitialStock = new Dictionary<string, double>();
         public int LastRestockCycle = -1;

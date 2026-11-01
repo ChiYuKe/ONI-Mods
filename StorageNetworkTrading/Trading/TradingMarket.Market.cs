@@ -22,6 +22,7 @@ namespace StorageNetwork.Trading
             History = History ?? new Dictionary<string, List<TradingPricePoint>>();
             LastAmounts = LastAmounts ?? new Dictionary<string, double>();
             Suppliers.RemoveAll(supplier => supplier == null);
+            CaptureMerchantProfiles();
             foreach (TradingSupplier supplier in Suppliers)
             {
                 supplier.Stock = supplier.Stock ?? new Dictionary<string, double>();
@@ -41,7 +42,26 @@ namespace StorageNetwork.Trading
             return true;
         }
 
-        private static bool Restock(TradingSupplier supplier, double cycle, IReadOnlyList<TradingGood> catalog)
+        internal static double StockCapacity(TradingSupplier supplier, TradingGood good, double initial)
+        {
+            double capacity = initial * (1 + (double)TradingRelationships.Favor(supplier) / 100);
+            return good.ByUnit ? Math.Floor(capacity) : Math.Floor(capacity * 1000) / 1000;
+        }
+
+        internal static decimal RemainingBuyBudget(TradingSupplier supplier) =>
+            Math.Max(0m, Math.Min(supplier.BuyLimit, supplier.BuyLimit - supplier.Bought + supplier.RestoredBuyBudget));
+
+        internal static decimal RemainingSellBudget(TradingSupplier supplier) =>
+            Math.Max(0m, Math.Min(supplier.SellLimit, supplier.SellLimit - supplier.Sold + supplier.RestoredSellBudget));
+
+        internal static double CycleRestockAmount(TradingSupplier supplier, TradingGood good, double initial)
+        {
+            double amount = StockCapacity(supplier, good, initial) *
+                (.1 + .2 * (double)TradingRelationships.Favor(supplier) / 100);
+            return good.ByUnit ? Math.Max(1, Math.Floor(amount)) : Math.Floor(amount * 1000) / 1000;
+        }
+
+        internal static bool Restock(TradingSupplier supplier, double cycle, IReadOnlyList<TradingGood> catalog)
         {
             supplier.Stock = supplier.Stock ?? new Dictionary<string, double>();
             supplier.InitialStock = supplier.InitialStock ?? new Dictionary<string, double>();
@@ -60,11 +80,18 @@ namespace StorageNetwork.Trading
             {
                 if (!supplier.InitialStock.TryGetValue(good.Id, out double initial) || initial <= 0) continue;
                 supplier.Stock.TryGetValue(good.Id, out double stock);
-                if (stock >= initial) continue;
-                double increment = good.ByUnit ? Math.Max(1, Math.Floor(initial * 0.1)) : initial * 0.1;
-                supplier.Stock[good.Id] = Math.Min(initial, stock + increment * elapsed);
+                double capacity = StockCapacity(supplier, good, initial);
+                if (stock >= capacity) continue;
+                double increment = CycleRestockAmount(supplier, good, initial);
+                supplier.Stock[good.Id] = Math.Min(capacity, stock + increment * elapsed);
             }
-            // This never resets Bought/Sold or either visit's monetary limit.
+            decimal rate = .1m + .2m * TradingRelationships.Favor(supplier) / 100m;
+            supplier.RestoredBuyBudget = Math.Min(supplier.Bought,
+                supplier.RestoredBuyBudget + Math.Round(Math.Max(0m, supplier.BuyLimit) * rate * elapsed, 2));
+            supplier.RestoredSellBudget = Math.Min(supplier.Sold,
+                supplier.RestoredSellBudget + Math.Round(Math.Max(0m, supplier.SellLimit) * rate * elapsed, 2));
+            // Recovered credit is separate from cumulative turnover and cannot bank
+            // above the amount already spent, so unused daily credit never stacks.
             return true;
         }
 
@@ -146,7 +173,7 @@ namespace StorageNetwork.Trading
             decimal reference = ReferencePrice(good, day);
             AddPoint(History, good.Id, new TradingPricePoint { Cycle = day, Buy = reference, Sell = reference }, 60);
             foreach (TradingSupplier supplier in Suppliers)
-                if (supplier.Specialty == good.Category)
+                if (TradesCategory(supplier, good.Category))
                     AddPoint(supplier.History, good.Id, new TradingPricePoint { Cycle = day,
                         Buy = Price(supplier, good, day, true), Sell = Price(supplier, good, day, false) }, 30);
         }

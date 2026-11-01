@@ -20,6 +20,8 @@ internal static class Program
         FarmingRuntimeChecks.Verify(Check);
         TradingMarketChecks.Verify(Check);
         TradingFleetChecks.Verify(Check);
+        TradingInvitationChecks.Verify(Check);
+        TradingInvitationFailureChecks.Verify(Check);
         TradingCharacterChecks.Verify(Check);
         TradingDialogueChecks.Verify(Check);
         TradingPersonaChecks.Verify(Check);

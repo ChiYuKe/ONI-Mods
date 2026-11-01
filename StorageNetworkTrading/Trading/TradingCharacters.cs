@@ -4,6 +4,17 @@ using System.Linq;
 
 namespace StorageNetwork.Trading
 {
+    internal sealed class TradingMerchantProfile
+    {
+        public string Id, Name, Specialty;
+        public int IdentitySeed;
+        public TradingAppearance Appearance;
+        public TradingPersona Persona;
+        public TradingDialogueMemory Relationship;
+        public double LastDeparture;
+        // Null identifies an archive written before invitations were introduced.
+        public bool? HasVisited;
+    }
     // Stable narrative identities are separate from the IDs of individual visits.
     internal sealed class TradingCharacter
     {
@@ -29,13 +40,13 @@ namespace StorageNetwork.Trading
 
         internal static string Description(TradingSupplier supplier) => Find(supplier)?.Description;
 
-        internal static void Assign(TradingSupplier supplier, IEnumerable<TradingSupplier> visitors, double cycle)
+        internal static void Assign(TradingSupplier supplier, IEnumerable<TradingSupplier> visitors, double cycle, bool reserveEveryVisitor = false)
         {
             var random = new Random(unchecked(supplier.Id * 65537 ^ 0x26f73));
             // Draw only on arrival. Ordinary categories continue to be sampled with replacement.
             if (random.Next(100) >= 18) return;
             TradingCharacter character = Roster.FirstOrDefault(c => c.Specialty == supplier.Specialty &&
-                !visitors.Any(s => s.Departure > cycle && s.CharacterId == c.Id));
+                !visitors.Any(s => (reserveEveryVisitor || s.Departure > cycle) && s.CharacterId == c.Id));
             if (character == null) return;
             supplier.CharacterId = character.Id;
             supplier.Name = character.Name;
@@ -56,6 +67,72 @@ namespace StorageNetwork.Trading
 
     internal sealed partial class TradingMarket
     {
+        internal const int MaximumMerchantCount = 60;
+        public Dictionary<string, TradingMerchantProfile> MerchantProfiles = new Dictionary<string, TradingMerchantProfile>();
+
+        internal static string MerchantKey(TradingSupplier supplier) => supplier.CharacterId ?? supplier.MerchantId ?? "visitor:" + supplier.Id;
+        internal static int IdentitySeed(TradingSupplier supplier) => supplier.IdentitySeed > 0 ? supplier.IdentitySeed : supplier.Id;
+
+        internal void RegisterMerchant(TradingSupplier supplier)
+        {
+            if (supplier == null) return;
+            if (supplier.IdentitySeed <= 0) supplier.IdentitySeed = supplier.Id;
+            if (supplier.MerchantId == null) supplier.MerchantId = MerchantKey(supplier);
+            MerchantProfiles = MerchantProfiles ?? new Dictionary<string, TradingMerchantProfile>();
+            string key = MerchantKey(supplier);
+            Memory(supplier);
+            if (!MerchantProfiles.TryGetValue(key, out var profile))
+                MerchantProfiles[key] = profile = new TradingMerchantProfile { Id = key, HasVisited = false };
+            profile.Name = supplier.Name ?? profile.Name;
+            profile.Specialty = supplier.Specialty;
+            profile.IdentitySeed = supplier.IdentitySeed;
+            profile.Appearance = supplier.Appearance ?? profile.Appearance;
+            profile.Persona = supplier.Persona ?? profile.Persona;
+            profile.Relationship = supplier.Relationship;
+            if (Suppliers.Contains(supplier)) profile.HasVisited = true;
+            profile.LastDeparture = Math.Max(profile.LastDeparture, supplier.Departure);
+        }
+
+        internal void CaptureMerchantProfiles()
+        {
+            foreach (var supplier in Suppliers) RegisterMerchant(supplier);
+            foreach (var voyage in Voyages) RegisterMerchant(voyage.Visitor);
+            if (UpcomingVisit?.Visitor != null) RegisterMerchant(UpcomingVisit.Visitor);
+        }
+
+        internal bool AssignMerchantForVisit(TradingSupplier supplier, double cycle, IReadOnlyList<TradingGood> catalog)
+        {
+            if (supplier.MerchantId != null || TradingCharacters.Find(supplier) != null)
+            { RegisterMerchant(supplier); return true; }
+            // Reserve the three narrative identities even before their first visit.
+            bool full = (MerchantProfiles?.Values.Count(p => p.Id.StartsWith("visitor:", StringComparison.Ordinal)) ?? 0)
+                >= MaximumMerchantCount - TradingCharacters.Roster.Length;
+            var active = new HashSet<string>(Suppliers.Where(s => s.Departure > cycle).Select(MerchantKey));
+            foreach (var voyage in Voyages) if (voyage.Visitor != null) active.Add(MerchantKey(voyage.Visitor));
+            if (UpcomingVisit?.Visitor != null) active.Add(MerchantKey(UpcomingVisit.Visitor));
+            var random = new Random(unchecked(supplier.Id * 49999 ^ 0x29b73));
+            var returning = (MerchantProfiles ?? new Dictionary<string, TradingMerchantProfile>()).Values
+                .Where(p => p.Id.StartsWith("visitor:", StringComparison.Ordinal) && !active.Contains(p.Id) &&
+                    p.LastDeparture + 2 <= cycle && catalog.Any(g => g.Category == p.Specialty))
+                .OrderBy(p => p.Id, StringComparer.Ordinal).ToList();
+            // Reserve the identity when planning the voyage, so forecasts and saves
+            // cannot reroll it or dispatch the same person on two concurrent voyages.
+            if (full && returning.Count == 0) return false;
+            if (returning.Count > 0 && (full || random.Next(100) < 40))
+            {
+                var profile = returning[random.Next(returning.Count)];
+                supplier.MerchantId = profile.Id;
+                supplier.IdentitySeed = profile.IdentitySeed;
+                supplier.Name = profile.Name;
+                supplier.Specialty = profile.Specialty;
+                supplier.Appearance = profile.Appearance;
+                supplier.Persona = profile.Persona;
+                supplier.Relationship = profile.Relationship;
+            }
+            RegisterMerchant(supplier);
+            return true;
+        }
+
         public Dictionary<string, TradingAppearance> CharacterAppearances = new Dictionary<string, TradingAppearance>();
         public Dictionary<string, TradingPersona> CharacterPersonas = new Dictionary<string, TradingPersona>();
 

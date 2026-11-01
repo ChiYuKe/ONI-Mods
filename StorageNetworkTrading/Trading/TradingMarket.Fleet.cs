@@ -17,6 +17,9 @@ namespace StorageNetwork.Trading
         public int FromQ, FromR, ToQ, ToR, WorldId;
         public double Start, Arrival;
         public bool Outbound;
+        public bool Invited;
+        public decimal InvitationPaid;
+        public double InvitationCooldownEnd;
         public bool WaitingForDestination;
         public double Progress(double cycle) => Math.Max(0, Math.Min(1, (cycle - Start) / Math.Max(.001, Arrival - Start)));
     }
@@ -24,6 +27,7 @@ namespace StorageNetwork.Trading
     internal sealed partial class TradingMarket
     {
         internal const int MaximumVisitorsPerWorld = 5;
+        internal const int MaximumStarMapMerchants = 25;
         public bool FleetEnabled;
         public double NextFleetDispatch;
         public List<TradingPort> TradePorts = new List<TradingPort>();
@@ -36,6 +40,8 @@ namespace StorageNetwork.Trading
             bool changed = !FleetEnabled;
             TradePorts = TradePorts ?? new List<TradingPort>();
             Voyages = Voyages ?? new List<TradingVoyage>();
+            foreach (var stale in TradePorts.Where(p => p.Eligible && !ports.Any(current => current.WorldId == p.WorldId)))
+            { stale.Eligible = false; changed = true; }
             foreach (var port in ports)
             {
                 var existing = TradePorts.Find(p => p.WorldId == port.WorldId);
@@ -69,6 +75,11 @@ namespace StorageNetwork.Trading
             .Where(s => s.Arrival <= cycle && s.Departure > cycle && (!FleetEnabled || s.VisitWorldId == worldId))
             .OrderBy(s => s.Id).ToList();
 
+        internal List<TradingVoyage> ExpectedVisitorsAt(int worldId, double cycle) => Voyages
+            .Where(v => v.Visitor != null && !v.Outbound && !v.WaitingForDestination &&
+                v.WorldId == worldId && v.Arrival > cycle && v.Arrival - cycle <= 2)
+            .OrderBy(v => v.Arrival).ThenBy(v => v.Visitor.Id).Take(MaximumVisitorsPerWorld).ToList();
+
         internal bool IsVisiting(TradingSupplier supplier, int worldId, double cycle) => supplier != null &&
             supplier.Arrival <= cycle && supplier.Departure > cycle && (!FleetEnabled || supplier.VisitWorldId == worldId);
 
@@ -92,12 +103,18 @@ namespace StorageNetwork.Trading
                     if (cycle >= voyage.Arrival) { Voyages.Remove(voyage); changed = true; }
                     continue;
                 }
+                var destination = TradePorts.Find(p => p.WorldId == voyage.WorldId);
+                if (voyage.Invited && docked == null && (destination == null || !destination.Eligible))
+                {
+                    CancelPaidInvitation(voyage, cycle);
+                    changed = true;
+                    continue;
+                }
                 if (voyage.WaitingForDestination)
                 {
                     changed |= TryRouteToNextPlanet(voyage, cycle);
                     continue;
                 }
-                var destination = TradePorts.Find(p => p.WorldId == voyage.WorldId);
                 if (destination != null && !destination.Eligible && docked == null)
                 {
                     if (!TryRouteToNextPlanet(voyage, cycle)) BeginOutbound(voyage, cycle, true);
@@ -113,13 +130,15 @@ namespace StorageNetwork.Trading
                 if (cycle < voyage.Arrival) continue;
                 if (cycle >= supplier.Departure)
                 {
+                    if (docked == null && voyage.InvitationPaid > 0) CancelPaidInvitation(voyage, cycle);
                     Suppliers.RemoveAll(s => s.Id == supplier.Id);
-                    BeginOutbound(voyage, cycle);
+                    if (!voyage.Outbound) BeginOutbound(voyage, cycle);
                     changed = true;
                     continue;
                 }
                 if (docked == null)
                 {
+                    if (voyage.Invited) MakeRoomForInvitedVisitor(voyage, cycle);
                     if (VisitorsAt(voyage.WorldId, cycle).Count >= MaximumVisitorsPerWorld)
                     {
                         BeginWaiting(voyage, cycle);
@@ -128,13 +147,17 @@ namespace StorageNetwork.Trading
                         continue;
                     }
                     Suppliers.Add(supplier); changed = true;
+                    // The paid service is fulfilled only after docking at the requested world.
+                    voyage.InvitationPaid = 0;
                 }
                 changed |= Restock(supplier, cycle, catalog);
                 changed |= TradingDialogue.Assign(supplier);
                 supplier.Pressure = Pressure;
             }
             changed |= Suppliers.RemoveAll(s => s.Departure <= cycle) > 0;
-            if (cycle >= NextFleetDispatch && TradePorts.Count > 0)
+            // Future itineraries reserve a slot too: launching a previously
+            // announced ship must not push the map over its concurrent limit.
+            if (cycle >= NextFleetDispatch && TradePorts.Count > 0 && Voyages.Count < MaximumStarMapMerchants)
             {
                 var available = TradePorts.Where(p => p.Eligible && DockedCount(p.WorldId, cycle) < MaximumVisitorsPerWorld).ToList();
                 if (available.Count > 0)
@@ -150,16 +173,19 @@ namespace StorageNetwork.Trading
                     var visitor = new TradingSupplier { Id = id, VisitWorldId = port.WorldId,
                         Specialty = ChooseSpecialty(id, catalog), Arrival = arrival, Departure = arrival,
                         BuyLimit = random.Next(20, 81) * 1000m, SellLimit = random.Next(20, 81) * 1000m };
-                    TradingCharacters.Assign(visitor, Suppliers.Concat(Voyages.Where(v => v.Visitor != null).Select(v => v.Visitor)).ToList(), arrival);
-                    TradingRelationships.RollVisit(this, visitor);
-                    TradingRelationships.Initialize(this, visitor);
-                    TradingDialogue.Assign(visitor);
-                    FillStock(visitor, catalog, random);
-                    visitor.InitialStock = new Dictionary<string, double>(visitor.Stock);
-                    visitor.LastRestockCycle = (int)Math.Floor(arrival);
-                    Voyages.Add(new TradingVoyage { Visitor = visitor, WorldId = port.WorldId,
-                        FromQ = port.Q + dq, FromR = port.R + dr, ToQ = port.Q, ToR = port.R,
-                        Start = launch, Arrival = arrival });
+                    TradingCharacters.Assign(visitor, Suppliers.Concat(Voyages.Where(v => v.Visitor != null).Select(v => v.Visitor)).ToList(), cycle, true);
+                    if (AssignMerchantForVisit(visitor, cycle, catalog))
+                    {
+                        TradingRelationships.RollVisit(this, visitor);
+                        TradingRelationships.Initialize(this, visitor);
+                        TradingDialogue.Assign(visitor);
+                        FillStock(visitor, catalog, random);
+                        visitor.InitialStock = new Dictionary<string, double>(visitor.Stock);
+                        visitor.LastRestockCycle = (int)Math.Floor(arrival);
+                        Voyages.Add(new TradingVoyage { Visitor = visitor, WorldId = port.WorldId,
+                            FromQ = port.Q + dq, FromR = port.R + dr, ToQ = port.Q, ToR = port.R,
+                            Start = launch, Arrival = arrival });
+                    }
                 }
                 NextFleetDispatch = cycle + 2 + new Random(NextId).Next(3);
                 changed = true;
@@ -202,7 +228,7 @@ namespace StorageNetwork.Trading
 
         private bool TryRouteToNextPlanet(TradingVoyage voyage, double cycle)
         {
-            var available = TradePorts.Where(p => p.Eligible && p.WorldId != voyage.WorldId &&
+            var available = TradePorts.Where(p => p.Eligible && (voyage.WaitingForDestination || p.WorldId != voyage.WorldId) &&
                 DockedCount(p.WorldId, cycle) < MaximumVisitorsPerWorld).ToList();
             if (available.Count == 0) return false;
             var random = new Random(unchecked(voyage.Visitor.Id * 7919 ^ (int)Math.Floor(cycle * 1000)));
@@ -213,6 +239,7 @@ namespace StorageNetwork.Trading
             voyage.ToQ = target.Q; voyage.ToR = target.R;
             voyage.Start = cycle;
             voyage.Arrival = supplier.Arrival = cycle + duration;
+            supplier.LastRestockCycle = (int)Math.Floor(supplier.Arrival);
             voyage.WaitingForDestination = false;
             TradingRelationships.RollVisit(this, supplier);
             // Carry stock and monetary usage forward; changing planets cannot reset trade limits.

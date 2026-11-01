@@ -18,6 +18,8 @@ namespace StorageNetwork.Trading
         private bool tradingInProgress;
         private List<TradingIdentityTemplate> identityTemplates;
         private double lastRefreshTime = -1;
+        private bool worldSpawnComplete;
+        private Game spawnCompletionGame;
         private int lastRefreshWorld = -2;
         private readonly Dictionary<string, double> inventorySnapshotBuffer = new Dictionary<string, double>();
         internal static StorageNetworkTradingState Instance;
@@ -33,11 +35,28 @@ namespace StorageNetwork.Trading
             try { market = string.IsNullOrEmpty(marketJson) ? new TradingMarket() : JsonConvert.DeserializeObject<TradingMarket>(marketJson); }
             catch (Exception ex) { Debug.LogWarning("[StorageNetwork] Cannot restore trading state: " + ex); }
             market = market ?? new TradingMarket();
+            WaitForWorldSpawn();
+        }
+
+        private void WaitForWorldSpawn()
+        {
+            if (spawnCompletionGame != null || Game.Instance == null) return;
+            spawnCompletionGame = Game.Instance;
+            spawnCompletionGame.OnSpawnComplete += OnWorldSpawnComplete;
+        }
+
+        private void OnWorldSpawnComplete()
+        {
+            worldSpawnComplete = true;
+            lastCoreEligibilityScan = -1;
             Refresh();
         }
 
         protected override void OnCleanUp()
         {
+            if (spawnCompletionGame != null) spawnCompletionGame.OnSpawnComplete -= OnWorldSpawnComplete;
+            spawnCompletionGame = null;
+            worldSpawnComplete = false;
             ClearNativeFleet();
             CancelGroupChat();
             StorageNetworkTrading.UI.TradingPanel.ResetRuntimeState();
@@ -49,6 +68,9 @@ namespace StorageNetwork.Trading
         internal void Refresh(int worldId = -1)
         {
             if (tradingInProgress || market == null) return;
+            // Saved voyages must not be rerouted against partially spawned worlds:
+            // completed cores and asteroid discovery are registered later in loading.
+            if (!worldSpawnComplete) { WaitForWorldSpawn(); return; }
             double now = Cycle;
             int selectedWorld = worldId >= 0 ? worldId : ClusterManager.Instance?.activeWorldId ?? -1;
             if (lastRefreshTime == now && lastRefreshWorld == selectedWorld) return;
@@ -123,7 +145,7 @@ namespace StorageNetwork.Trading
             }
             return templates;
         }
-        private void Persist() { marketJson = JsonConvert.SerializeObject(market); }
+        private void Persist() { market.CaptureMerchantProfiles(); marketJson = JsonConvert.SerializeObject(market); }
         internal void ReadWeeklyReport(TradingWeeklyReport report)
         {
             if (report == null || report.Read || !market.WeeklyReports.Contains(report)) return;
@@ -254,6 +276,9 @@ namespace StorageNetwork.Trading
             return null;
         }
 
+        internal static string SpecialtyName(TradingSupplier supplier) => TradingCharacters.Find(supplier) != null
+            ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.MIXED_MERCHANT") : SpecialtyName(supplier.Specialty);
+
         internal static string SpecialtyName(string category)
         {
             switch (category)
@@ -327,7 +352,7 @@ namespace StorageNetwork.Trading
             double minimum = buy ? (good.ByUnit ? 1 : TradingPrecision.MinimumTransfer(0, 1, false, PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT))
                 : QuoteSaleMinimum(good, worldId);
             TradingPrecision.ApplyMinimum(quote, minimum, market.Balance);
-            if (buy && supplier != null && supplier.Specialty == good.Category && available <= 0)
+            if (buy && supplier != null && TradingMarket.TradesCategory(supplier, good.Category) && available <= 0)
                 quote.Reason = !supplier.Stock.TryGetValue(good.Id, out double stock) || stock <= 0
                     ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_C43BEEC96533") : PurchaseUnavailableReason(good, worldId);
             if (quote.CanTrade && quote.Amount <= PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)

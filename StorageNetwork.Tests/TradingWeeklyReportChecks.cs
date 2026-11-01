@@ -11,6 +11,30 @@ internal static class TradingWeeklyReportChecks
         var templates = Enumerable.Range(0, 20).Select(i => new TradingIdentityTemplate {
             PersonalityId = "Person" + i, Name = "Visitor" + i, HeadShape = "Head", Hair = "Hair", Eyes = "Eyes", Mouth = "Mouth" }).ToArray();
         var market = new TradingMarket { Balance = 1234m };
+        var archivedNews = new TradingMarket { FleetEnabled = true };
+        archivedNews.Suppliers.Add(new TradingSupplier { Id = 2, MerchantId = "visitor:1", Arrival = 10, Departure = 30 });
+        var staleCargo = new TradingWeeklyArticle { Subject = "visitor:1", Column = "cargo", VisitId = 1, Body = "Original cargo" };
+        check(archivedNews.IsWeeklyArticleOutdated(staleCargo, 12),
+            "a returning identity cannot revive an expired cargo announcement from an earlier visit");
+        staleCargo.VisitId = -1;
+        check(archivedNews.IsWeeklyArticleOutdated(staleCargo, 12, 5),
+            "older save reports without visit metadata still expire by their original publication date");
+        archivedNews.Voyages.Add(new TradingVoyage { Visitor = new TradingSupplier { Id = 3 }, WorldId = 1, Start = 2, Arrival = 10.04 });
+        var exactArrival = new TradingWeeklyArticle { Topic = "arrival:3:1:2", Body = TradingText.Ref(
+            "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_ARRIVAL_PLAN", "Trader", "Planet", "3.0", "11.0", "Metal") };
+        check(!archivedNews.IsWeeklyArticleOutdated(exactArrival, 10.01) && archivedNews.IsWeeklyArticleOutdated(exactArrival, 10.04),
+            "fleet forecasts expire at exact arrival time instead of prematurely using rounded display text");
+        var oldArrival = new TradingWeeklyArticle { Body = TradingText.Ref(
+            "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_ARRIVAL_PLAN", "Merchant", "Planet", "15.1", "22.1", "Metal") };
+        string savedAnnouncement = oldArrival.Body;
+        check(!market.IsWeeklyArticleOutdated(oldArrival, 21.09) && market.IsWeeklyArticleOutdated(oldArrival, 21.1),
+            "saved arrival announcements expire at their displayed arrival time");
+        var oldDeparture = new TradingWeeklyArticle { Body = TradingText.Ref(
+            "STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_DEPARTURE", "Merchant", "22.1", "Metal") };
+        check(!market.IsWeeklyArticleOutdated(oldDeparture, 20) && market.IsWeeklyArticleOutdated(oldDeparture, 22),
+            "departure announcements expire without needing a currently active supplier");
+        check(!market.IsWeeklyArticleOutdated(new TradingWeeklyArticle { Body = "A lasting character description", Column = "portrait" }, 1000)
+            && oldArrival.Body == savedAnnouncement, "expiration preserves timeless articles and original saved prose");
         market.Refresh(0, catalog);
         foreach (var s in market.Suppliers) { market.EnsureIdentity(s, templates); market.EnsurePersona(s); }
         var options = new JsonSerializerOptions { IncludeFields = true };

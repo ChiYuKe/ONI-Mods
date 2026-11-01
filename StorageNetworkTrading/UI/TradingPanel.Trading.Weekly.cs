@@ -11,6 +11,7 @@ namespace StorageNetworkTrading.UI
     public sealed partial class TradingPanel
     {
         private TextMeshProUGUI tradingWeeklyButtonLabel;
+        private System.Action refreshWeeklyArticleStates;
         private static string WeeklyLabel(string key, params string[] args) =>
             TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.WEEKLY_" + key, args);
 
@@ -50,6 +51,8 @@ namespace StorageNetworkTrading.UI
             frameLayout.flexibleHeight = 1;
             RectTransform viewport = CreateScrollViewport(frame.transform, "Articles", out RectTransform content, 8, 12, 4, 8, 12);
             WireScrollRect(viewport.gameObject, content, CreateScrollbar(frame.transform, 8, 8), 26);
+            refreshWeeklyArticleStates = null;
+            var reportRoot = modalRoot;
             foreach (var article in report.Articles)
             {
                 var heading = CreateAmountModalText(content, article.Title, 15, FontStyles.Bold);
@@ -59,10 +62,32 @@ namespace StorageNetworkTrading.UI
                 text.color = StorageNetworkPanelPalette.BodyText;
                 text.alignment = TextAlignmentOptions.TopLeft;
                 text.GetComponent<LayoutElement>().preferredHeight = Math.Max(48, text.GetPreferredValues(text.text, 620, 0).y + 20);
+                bool? previousOutdated = null;
+                System.Action refresh = () =>
+                {
+                    if (reportRoot == null || !reportRoot.activeInHierarchy || heading == null || text == null) return;
+                    bool outdated = state.Market.IsWeeklyArticleOutdated(article, StorageNetworkTradingState.Cycle, report.Cycle);
+                    if (previousOutdated == outdated) return;
+                    previousOutdated = outdated;
+                    string title = TradingText.Render(article.Title);
+                    string prose = FormatTradingNewsBody(article.Body);
+                    if (outdated)
+                    {
+                        title = StrikeOutdatedNews(title);
+                        prose = StrikeOutdatedNews(prose);
+                    }
+                    SetTextIfChanged(heading, title);
+                    SetTextIfChanged(text, prose);
+                };
+                refreshWeeklyArticleStates += refresh;
+                refresh();
             }
             var note = CreateAmountModalText(body.transform, WeeklyLabel("NOTE"), 11, FontStyles.Normal);
             note.color = StorageNetworkPanelPalette.MutedText;
             note.GetComponent<LayoutElement>().preferredHeight = 40;
         }
+
+        private static string StrikeOutdatedNews(string text) => "<color=#77766F><s>" +
+            System.Text.RegularExpressions.Regex.Replace(text, "</?color(?:=[^>]*)?>", "") + "</s></color>";
     }
 }

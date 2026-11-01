@@ -8,6 +8,49 @@ internal static class TradingFleetChecks
     internal static void Verify(Action<bool, string> check)
     {
         var goods = new List<TradingGood> { new TradingGood { Id = "Sandstone", Category = "Mineral", BasePrice = 1 } };
+        var waitingMarket = new TradingMarket();
+        waitingMarket.ConfigureFleet(new List<TradingPort> { new TradingPort { WorldId = 1 } }, 1, 0);
+        waitingMarket.NextFleetDispatch = 999;
+        for (int i = 0; i < 5; i++) waitingMarket.Suppliers.Add(new TradingSupplier {
+            Id = 500 + i, VisitWorldId = 1, Specialty = "Mineral", Departure = 100 });
+        var waitingVisitor = new TradingSupplier { Id = 600, VisitWorldId = 1, Specialty = "Mineral", Arrival = 1, Departure = 100,
+            LastRestockCycle = 1 };
+        waitingVisitor.InitialStock["Sandstone"] = 100;
+        waitingVisitor.Stock["Sandstone"] = 0;
+        var waitingVoyage = new TradingVoyage { Visitor = waitingVisitor, WorldId = 1, Arrival = 1 };
+        waitingMarket.Voyages.Add(waitingVoyage);
+        waitingMarket.Refresh(1, goods);
+        check(waitingVoyage.WaitingForDestination, "full single-asteroid ports leave incoming merchants waiting");
+        waitingMarket.Suppliers.RemoveAt(0);
+        waitingMarket.Refresh(2, goods);
+        check(!waitingVoyage.WaitingForDestination && waitingVoyage.WorldId == 1 && waitingVisitor.LastRestockCycle == 3,
+            "a waiting merchant can return to its original asteroid once a berth opens and restock timing follows the new arrival");
+        waitingMarket.Refresh(3, goods);
+        check(waitingMarket.Suppliers.Contains(waitingVisitor) && waitingVisitor.Stock["Sandstone"] == 0,
+            "rerouting does not award replenishment for time spent in transit");
+        waitingMarket.ConfigureFleet(new List<TradingPort> { new TradingPort { WorldId = 2 } }, 2, 4);
+        check(!waitingMarket.TradePorts.Single(p => p.WorldId == 1).Eligible,
+            "asteroids removed from the current cluster cannot remain valid cached destinations");
+        var crowded = new TradingMarket { NextId = 100, ExitPort = new TradingPort { Q = 8, R = -3 } };
+        crowded.ConfigureFleet(new List<TradingPort> { new TradingPort { WorldId = 1 } }, 1, 0);
+        for (int i = 0; i < 25; i++)
+            crowded.Voyages.Add(new TradingVoyage { Visitor = new TradingSupplier { Id = i + 1,
+                Specialty = "Mineral", Arrival = 100, Departure = 120 }, WorldId = 1,
+                Start = i % 2 == 0 ? 0 : 50, Arrival = 100,
+                Outbound = i % 3 == 0, ToQ = i % 3 == 0 ? 8 : 0, ToR = i % 3 == 0 ? -3 : 0 });
+        crowded.Refresh(1, goods);
+        check(crowded.Voyages.Count == 25 && crowded.NextId == 100,
+            "twenty-five occupied or reserved star-map slots block additional merchant dispatch");
+        var crowdOptions = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        crowded = System.Text.Json.JsonSerializer.Deserialize<TradingMarket>(
+            System.Text.Json.JsonSerializer.Serialize(crowded, crowdOptions), crowdOptions);
+        crowded.Refresh(2, goods);
+        check(crowded.Voyages.Count == 25 && crowded.NextId == 100,
+            "reloading a full star map does not bypass the concurrent merchant limit");
+        crowded.Voyages[0].Arrival = 3;
+        crowded.Refresh(3, goods);
+        check(crowded.Voyages.Count == 25 && crowded.NextId == 101,
+            "a merchant reaching the exit releases one slot for a new scheduled visit");
         var market = new TradingMarket { ExitPort = new TradingPort { Q = 8, R = -3 } };
         market.ConfigureFleet(new List<TradingPort> {
             new TradingPort { WorldId = 1, Q = 0, R = 0 },
@@ -25,9 +68,27 @@ internal static class TradingFleetChecks
         check(market.UpcomingVisit.RouteKey == plannedRoute && market.UpcomingVisit.Visitor.Id == visitor.Id,
             "Opening news and advancing time before launch do not reroll the planned visit");
         int world = voyage.WorldId;
+        check(!market.ExpectedVisitorsAt(world, voyage.Arrival - 2.01).Contains(voyage), "Arrival cards hide visits more than two cycles away");
+        check(market.ExpectedVisitorsAt(world, voyage.Arrival - 2).Contains(voyage), "Arrival cards appear at exactly two cycles before arrival");
+        check(market.ExpectedVisitorsAt(world, voyage.Arrival - .1).Contains(voyage), "Arrival cards remain visible until docking");
+        var saveOptions = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        var reloaded = System.Text.Json.JsonSerializer.Deserialize<TradingMarket>(
+            System.Text.Json.JsonSerializer.Serialize(market, saveOptions), saveOptions);
+        double nearArrival = voyage.Arrival - .1;
+        reloaded.ConfigureFleet(market.TradePorts, world, nearArrival);
+        reloaded.Refresh(nearArrival, goods);
+        var restoredVoyage = reloaded.ExpectedVisitorsAt(world, nearArrival).Single(v => v.Visitor.Id == visitor.Id);
+        check(!restoredVoyage.Outbound && restoredVoyage.Arrival == voyage.Arrival &&
+            restoredVoyage.WorldId == world && restoredVoyage.Start == voyage.Start,
+            "Reloading shortly before arrival preserves the merchant, destination and saved timetable");
+        reloaded.Refresh(voyage.Arrival, goods);
+        check(reloaded.VisitorsAt(world, voyage.Arrival).Any(s => s.Id == visitor.Id),
+            "A merchant saved just before arrival docks normally after reload");
+        check(market.ExpectedVisitorsAt(world == 1 ? 2 : 1, 0).Count == 0, "Arrival cards do not show merchants bound for another asteroid");
         check(!market.IsVisiting(visitor, world, 0), "In-flight merchants cannot trade");
         check(voyage.Progress(voyage.Start) == 0 && voyage.Progress(voyage.Arrival) == 1, "Route progress agrees with arrival time");
         market.Refresh(voyage.Arrival, goods);
+        check(!market.ExpectedVisitorsAt(world, voyage.Arrival).Contains(voyage), "Docked merchants leave the arrival preview list");
         check(market.VisitorsAt(world, voyage.Arrival).Any(s => s.Id == visitor.Id), "Merchant docks at the scheduled destination and time");
         check(!market.IsVisiting(visitor, world == 1 ? 2 : 1, voyage.Arrival), "Merchant cannot trade from another asteroid");
         visitor.Departure = voyage.Arrival + .5;
@@ -94,6 +155,25 @@ internal static class TradingFleetChecks
             tiedWorlds.Add(tied.Voyages[0].WorldId);
         }
         check(tiedWorlds.SetEquals(new[] { 1, 2 }), "Equal highest populations are randomly selected without picking less-populated worlds");
+        var news = new TradingMarket { FleetEnabled = true };
+        news.Suppliers.Add(new TradingSupplier { Id = 901, Name = "Host", Specialty = "Mineral", Arrival = 0, Departure = 100 });
+        news.UpcomingVisit = new TradingArrivalPlan { Visitor = new TradingSupplier { Id = 902, Name = "First", Specialty = "Mineral" },
+            RouteKey = "first", WorldId = 1, DestinationName = "Alpha", ExpectedCycle = 10 };
+        news.UpdateMerchantTips(1, goods);
+        var oldTip = news.MerchantTips[901];
+        oldTip.Read = true;
+        check(!news.UpdateMerchantTips(1.1, goods), "Unchanged fleet news does not recreate read messages");
+        news.UpcomingVisit.RouteKey = "second";
+        news.UpcomingVisit.DestinationName = "Beta";
+        news.UpcomingVisit.ExpectedCycle = 11;
+        news.UpdateMerchantTips(1.2, goods);
+        check(news.MerchantTips[901] != oldTip && !news.MerchantTips[901].Read &&
+            TradingText.Source(news.MerchantTips[901].Articles[0].Body).Contains("Beta"),
+            "New route intelligence immediately replaces old read tips and resets its unread alert");
+        news.UpcomingVisit = null;
+        news.UpdateMerchantTips(1.3, goods);
+        check(!news.MerchantTips[901].Articles.Any(a => TradingText.Source(a.Body).Contains("Beta")),
+            "Completed arrival forecasts are removed from current merchant tips");
         var oldOutbound = new TradingVoyage { Visitor = new TradingSupplier { Id = 100, Arrival = 0, Departure = 1 },
             Outbound = true, WorldId = 1, FromQ = 0, FromR = 0, ToQ = 99, ToR = 99, Start = 1, Arrival = 5 };
         market.Voyages.Clear(); market.Suppliers.Clear(); market.Voyages.Add(oldOutbound);

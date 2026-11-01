@@ -13,7 +13,7 @@ namespace StorageNetwork.Trading
         }
 
         private static string WeeklySubject(TradingSupplier supplier) =>
-            supplier.CharacterId ?? "visitor:" + supplier.Id;
+            MerchantKey(supplier);
 
         private List<TradingWeeklyArticle> RecentWeeklyArticles(int count) => WeeklyReports
             .Skip(Math.Max(0, WeeklyReports.Count - count)).SelectMany(r => r.Articles).ToList();
@@ -33,7 +33,7 @@ namespace StorageNetwork.Trading
                 if (!recent.Any(a => a.Wording == chosen)) break;
             }
             pool.Add(new WeeklyCandidate { Once = once, Article = new TradingWeeklyArticle {
-                Column = column, Topic = topic, Subject = subject == null ? null : WeeklySubject(subject), Wording = chosen,
+                Column = column, Topic = topic, Subject = subject == null ? null : WeeklySubject(subject), Wording = chosen, VisitId = subject?.Id ?? -1,
                 Title = WeeklyText(title), Body = WeeklyText(chosen, arguments) } });
         }
 
@@ -79,10 +79,10 @@ namespace StorageNetwork.Trading
             if (next != null && FleetEnabled) AddWeeklyCandidate(pool, edition, "arrival", "ARRIVAL_TITLE", "ARRIVAL_PLAN", "arrival:" + UpcomingVisit.RouteKey,
                 next, true, next.Name, UpcomingVisit.DestinationName ?? TradingText.Argument(UpcomingVisit.WorldId),
                 TradingText.Argument(UpcomingVisit.LaunchCycle + 1, "0.0"), TradingText.Argument(UpcomingVisit.ExpectedCycle + 1, "0.0"),
-                TradingPersonas.Specialty(next.Specialty));
+                TradingPersonas.Specialty(next));
             else if (next != null) AddWeeklyCandidate(pool, edition, "arrival", "ARRIVAL_TITLE", "ARRIVAL_NAMED", "arrival:" + next.Id,
                 next, true, TradingText.Argument(UpcomingVisit.ExpectedCycle + 1, "0.0"),
-                TradingPersonas.Specialty(next.Specialty), next.Persona.Public.Habit, next.Name);
+                TradingPersonas.Specialty(next), next.Persona.Public.Habit, next.Name);
             foreach (var s in live)
             {
                 TradingPersonas.Ensure(s);
@@ -95,15 +95,15 @@ namespace StorageNetwork.Trading
                     TradingRelationships.GrowthRate(s) < 0.85m ? "CONTACT_SLOW" : "CONTACT";
                 AddWeeklyCandidate(pool, edition, "contact", "CONTACT_TITLE", contact, "contact:" + id, s, false, s.Name);
                 AddWeeklyCandidate(pool, edition, "route", "ROUTE_TITLE", "ROUTE", "route:" + s.Specialty,
-                    s, false, TradingPersonas.Specialty(s.Specialty), s.Name);
+                    s, false, TradingPersonas.Specialty(s), s.Name);
                 AddWeeklyCandidate(pool, edition, "procurement", "PROCUREMENT_TITLE", "PROCUREMENT", "procurement:" + id,
-                    s, false, s.Name, TradingPersonas.Specialty(s.Specialty), TradingText.Argument(Math.Max(0, s.BuyLimit - s.Bought), "0.0"));
+                    s, false, s.Name, TradingPersonas.Specialty(s), TradingText.Argument(Math.Max(0, TradingMarket.RemainingBuyBudget(s)), "0.0"));
                 AddWeeklyCandidate(pool, edition, "newcomer", "NEWCOMER_TITLE", "NEWCOMER", "newcomer:" + s.Id,
-                    s, true, s.Name, TradingText.Argument(s.Arrival + 1, "0.0"), TradingPersonas.Specialty(s.Specialty));
+                    s, true, s.Name, TradingText.Argument(s.Arrival + 1, "0.0"), TradingPersonas.Specialty(s));
             }
-            var departing = live.OrderBy(s => s.Departure).First();
-            AddWeeklyCandidate(pool, edition, "departure", "DEPARTURE_TITLE", "DEPARTURE", "departure:" + departing.Id,
-                departing, true, departing.Name, TradingText.Argument(departing.Departure + 1, "0.0"), TradingPersonas.Specialty(departing.Specialty));
+            var departing = live.OrderBy(s => s.Departure).FirstOrDefault();
+            if (departing != null) AddWeeklyCandidate(pool, edition, "departure", "DEPARTURE_TITLE", "DEPARTURE", "departure:" + departing.Id,
+                departing, true, departing.Name, TradingText.Argument(departing.Departure + 1, "0.0"), TradingPersonas.Specialty(departing));
             var offers = live.SelectMany(s => catalog.Where(g => s.Stock.TryGetValue(g.Id, out double quantity) && quantity > 0)
                 .Select(g => new { Supplier = s, Good = g, Price = Price(s, g, cycle, true) })).ToList();
             foreach (var offer in offers)

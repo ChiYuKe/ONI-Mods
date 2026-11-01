@@ -26,7 +26,7 @@ namespace StorageNetwork.Trading
         {
             if (templates == null || templates.Count == 0 || (!string.IsNullOrEmpty(supplier.Name) && supplier.Appearance != null)) return false;
             TradingCharacter character = TradingCharacters.Find(supplier);
-            var random = new Random(character?.AppearanceSeed ?? unchecked(supplier.Id * 104729 ^ 0x51b39f));
+            var random = new Random(character?.AppearanceSeed ?? unchecked(TradingMarket.IdentitySeed(supplier) * 104729 ^ 0x51b39f));
             TradingIdentityTemplate head = templates[random.Next(templates.Count)];
             if (character == null && string.IsNullOrEmpty(supplier.Name) && visitors != null)
             {

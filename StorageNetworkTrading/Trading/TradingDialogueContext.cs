@@ -40,22 +40,22 @@ namespace StorageNetwork.Trading
             TradingPublicPersona p = supplier.Persona.Public;
             TradingPrivatePersona notes = supplier.Persona.Private;
             TradingDialogueMemory memory = supplier.Relationship ?? new TradingDialogueMemory();
-            if (!string.IsNullOrEmpty(supplier.CharacterId) && market.DialogueMemories != null &&
-                market.DialogueMemories.TryGetValue(supplier.CharacterId, out TradingDialogueMemory saved) && saved != null) memory = saved;
+            if (market.DialogueMemories != null &&
+                market.DialogueMemories.TryGetValue(TradingMarket.MerchantKey(supplier), out TradingDialogueMemory saved) && saved != null) memory = saved;
             return new TradingDialogueContext
             {
                 Language = TradingText.English ? "en" : "zh", IdentityId = supplier.Persona.IdentityId, VisitId = supplier.Id, Name = TradingText.Render(supplier.Name), Specialty = supplier.Specialty,
                 CurrentNode = supplier.DialogueNode, Cycle = cycle, Departure = supplier.Departure, Wallet = market.Balance,
                 NextVisitMinimumCycles = TradingRelationships.MinimumVisitCycles(supplier),
-                RemainingPurchaseBudget = Math.Max(0, supplier.BuyLimit - supplier.Bought),
-                RemainingSupplyBudget = Math.Max(0, supplier.SellLimit - supplier.Sold), CooperationFactor = supplier.DialoguePriceFactor,
+                RemainingPurchaseBudget = Math.Max(0, TradingMarket.RemainingBuyBudget(supplier)),
+                RemainingSupplyBudget = Math.Max(0, TradingMarket.RemainingSellBudget(supplier)), CooperationFactor = supplier.DialoguePriceFactor,
                 PublicPersona = new TradingPublicPersona { Temperament = TradingText.Render(p.Temperament), SpeechStyle = TradingText.Render(p.SpeechStyle),
                     Background = TradingText.Render(p.Background), Goal = TradingText.Render(p.Goal), TradeStyle = TradingText.Render(p.TradeStyle), Habit = TradingText.Render(p.Habit), Greeting = TradingText.Render(p.Greeting),
                     HubReply = TradingText.Render(p.HubReply), Likes = p.Likes?.Select(TradingText.Render).ToArray(), Dislikes = p.Dislikes?.Select(TradingText.Render).ToArray(), Boundaries = p.Boundaries?.Select(TradingText.Render).ToArray() },
                 AuthorKnowledge = new TradingPrivatePersona { Background = TradingText.Render(notes.Background), Motivation = TradingText.Render(notes.Motivation), DisclosureRule = TradingText.Render(notes.DisclosureRule) },
                 Relationship = new TradingDialogueMemory { Trust = memory.Trust, Visits = memory.Visits, LastVisitId = memory.LastVisitId,
                     Affection = memory.Affection, SuccessfulTrades = memory.SuccessfulTrades, TotalTradeValue = memory.TotalTradeValue },
-                Goods = (catalog ?? Array.Empty<TradingGood>()).Where(g => g.Category == supplier.Specialty)
+                Goods = (catalog ?? Array.Empty<TradingGood>()).Where(g => TradingMarket.TradesCategory(supplier, g.Category))
                     .Select(g => new TradingContextGood { Id = g.Id, Name = TradingText.Render(g.Name), Unit = g.ByUnit ? TradingText.Render(TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_7C0025557708")) : "kg",
                         Stock = supplier.Stock.TryGetValue(g.Id, out double stock) ? stock : 0,
                         OffersForPurchase = supplier.InitialStock.ContainsKey(g.Id) || (supplier.Stock.TryGetValue(g.Id, out double currentStock) && currentStock > 0),

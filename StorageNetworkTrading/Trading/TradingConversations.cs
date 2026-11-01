@@ -70,7 +70,7 @@ namespace StorageNetwork.Trading
             switch (supplier.DialogueNode)
             {
                 case "hub": return persona.HubReply;
-                case "cargo": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_06BD48A64EB4", TradingText.Argument((object)(StorageCategory(supplier.Specialty)), null, 0), TradingText.Argument((object)(Math.Max(0, supplier.BuyLimit - supplier.Bought)), "0.0", 0), TradingText.Argument((object)(Math.Max(0, supplier.SellLimit - supplier.Sold)), "0.0", 0));
+                case "cargo": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_06BD48A64EB4", TradingText.Argument((object)(StorageCategory(supplier.Specialty)), null, 0), TradingText.Argument((object)(Math.Max(0, TradingMarket.RemainingBuyBudget(supplier))), "0.0", 0), TradingText.Argument((object)(Math.Max(0, TradingMarket.RemainingSellBudget(supplier))), "0.0", 0));
                 case "market": return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_4F0677357C55");
                 case "personal": return persona.Habit + TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.SENTENCE_QUOTE") + persona.Background + TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_50B06EDB1623") + persona.Goal + TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.SENTENCE_CLOSE");
                 case "origins":
@@ -83,14 +83,14 @@ namespace StorageNetwork.Trading
                     TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_0263DB47DFD0", TradingText.Argument(TradingRelationships.CooperationFactor(supplier, memory) * 100, "0.##"));
                 case "deal": return supplier.DialogueNegotiated ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_254E7ED8D3C2", TradingText.Argument((object)(supplier.DialoguePriceFactor * 100), "0.##", 0)) : TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_563E9C427519");
                 case "batch":
-                    TradingGood good = catalog.Where(g => g.Category == supplier.Specialty && supplier.Stock.TryGetValue(g.Id, out double stock) && stock > 0)
+                    TradingGood good = catalog.Where(g => TradingMarket.TradesCategory(supplier, g.Category) && supplier.Stock.TryGetValue(g.Id, out double stock) && stock > 0)
                         .OrderByDescending(g => supplier.Stock[g.Id]).ThenBy(g => g.Id, StringComparer.Ordinal).FirstOrDefault();
                     return good == null ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_53E72FB2E66D") :
                         TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_0C46F7A9ABFF", TradingText.Argument((object)(good.Name), null, 0), TradingText.Argument((object)(supplier.Stock[good.Id]), "0.###", 0), TradingText.Argument((object)((good.ByUnit ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_7C0025557708") : "kg")), null, 0), TradingText.Argument((object)(TradingMarket.Price(supplier, good, cycle, true)), "0.##", 0));
                 case "compare":
-                    TradingGood sample = catalog.FirstOrDefault(g => g.Category == supplier.Specialty && supplier.Stock.TryGetValue(g.Id, out double stock) && stock > 0);
+                    TradingGood sample = catalog.FirstOrDefault(g => TradingMarket.TradesCategory(supplier, g.Category) && supplier.Stock.TryGetValue(g.Id, out double stock) && stock > 0);
                     if (sample == null) return TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_E358576572EF");
-                    var others = market.Suppliers.Where(s => s.Id != supplier.Id && s.Departure > cycle && s.Specialty == sample.Category && s.Stock.TryGetValue(sample.Id, out double stock) && stock > 0)
+                    var others = market.Suppliers.Where(s => s.Id != supplier.Id && s.Departure > cycle && TradingMarket.TradesCategory(s, sample.Category) && s.Stock.TryGetValue(sample.Id, out double stock) && stock > 0)
                         .OrderBy(s => TradingMarket.Price(s, sample, cycle, true)).ToList();
                     return others.Count == 0 ? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_ED339CF1295B", TradingText.Argument((object)(sample.Name), null, 0)) :
                         TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_2BF76BADCBFB", TradingText.Argument((object)(sample.Name), null, 0), TradingText.Argument((object)(TradingMarket.Price(supplier, sample, cycle, true)), "0.##", 0), TradingText.Argument((object)(others[0].Name ?? TradingText.Ref("STRINGS.UI.STORAGENETWORK_TRADING.TEXT_A12EA4EBA6B0")), null, 0), TradingText.Argument((object)(TradingMarket.Price(others[0], sample, cycle, true)), "0.##", 0));
@@ -113,9 +113,9 @@ namespace StorageNetwork.Trading
         internal TradingDialogueMemory Memory(TradingSupplier supplier)
         {
             DialogueMemories = DialogueMemories ?? new Dictionary<string, TradingDialogueMemory>();
-            if (TradingCharacters.Find(supplier) == null) return supplier.Relationship = supplier.Relationship ?? new TradingDialogueMemory();
-            if (!DialogueMemories.TryGetValue(supplier.CharacterId, out TradingDialogueMemory memory) || memory == null)
-                DialogueMemories[supplier.CharacterId] = memory = supplier.Relationship ?? new TradingDialogueMemory();
+            string key = MerchantKey(supplier);
+            if (!DialogueMemories.TryGetValue(key, out TradingDialogueMemory memory) || memory == null)
+                DialogueMemories[key] = memory = supplier.Relationship ?? new TradingDialogueMemory();
             return supplier.Relationship = memory;
         }
 
