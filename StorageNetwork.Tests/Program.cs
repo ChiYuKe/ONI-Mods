@@ -22,6 +22,7 @@ internal static class Program
         TradingFleetChecks.Verify(Check);
         TradingInvitationChecks.Verify(Check);
         TradingInvitationFailureChecks.Verify(Check);
+        TradingInvestmentChecks.Verify(Check);
         TradingCharacterChecks.Verify(Check);
         TradingDialogueChecks.Verify(Check);
         TradingPersonaChecks.Verify(Check);

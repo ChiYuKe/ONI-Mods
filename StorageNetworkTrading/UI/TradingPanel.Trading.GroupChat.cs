@@ -207,6 +207,8 @@ namespace StorageNetworkTrading.UI
 
         private static string GroupSpeaker(TradingGroupMessage message, TradingMarket market)
         {
+            if (message.SupplierId == TradingMarket.MerchantMessageSender)
+                return message.Name + (string.IsNullOrEmpty(message.Specialty) ? "" : " · " + StorageNetworkTradingState.SpecialtyName(message.Specialty));
             var current = market.Suppliers.Find(s => s.Id == message.SupplierId && s.Departure > StorageNetworkTradingState.Cycle);
             string name = current == null ? message.Name : StorageNetworkTradingState.DisplaySupplierName(current);
             string specialty = current?.Specialty ?? message.Specialty;

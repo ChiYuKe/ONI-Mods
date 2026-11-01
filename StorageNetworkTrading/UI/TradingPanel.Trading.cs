@@ -112,6 +112,10 @@ namespace StorageNetworkTrading.UI
             tradingSummary.overflowMode = TextOverflowModes.Ellipsis;
             Stretch(tradingSummary.rectTransform(), 12, 0);
             tradingSummary.rectTransform().offsetMax = new Vector2(TradingAiFeatureGate.Enabled ? -368 : -252, 0);
+            GameObject invest = CreateGameButton("CaravanInvestment", header.transform, TradingMarket.InvestmentText("BUTTON"), () => ShowTradingInvestments());
+            var investmentRect = invest.GetComponent<RectTransform>();
+            investmentRect.anchorMin = investmentRect.anchorMax = investmentRect.pivot = new Vector2(1, 0.5f);
+            investmentRect.sizeDelta = new Vector2(96, 26);
             investmentRect.anchoredPosition = new Vector2(TradingAiFeatureGate.Enabled ? -262 : -148, 0);
             GameObject invite = CreateGameButton("InviteMerchant", header.transform, TradingMarket.InvitationText("TITLE"), () => ShowTradingInvitations());
             var inviteRect = invite.GetComponent<RectTransform>();
@@ -450,6 +454,7 @@ namespace StorageNetworkTrading.UI
             RefreshOpenMerchantTip();
             refreshWeeklyArticleStates?.Invoke();
             RefreshOpenTradingInvitations();
+            RefreshOpenTradingInvestments();
         }
 
         private void RefreshTradingWindow()

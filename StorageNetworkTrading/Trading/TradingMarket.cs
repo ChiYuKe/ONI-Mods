@@ -16,8 +16,9 @@ namespace StorageNetwork.Trading
 
         public bool Refresh(double cycle, IReadOnlyList<TradingGood> catalog)
         {
-            if (FleetEnabled) return RefreshFleet(cycle, catalog);
-            bool changed = PrepareMarket(cycle);
+            bool investmentChanged = RefreshInvestments(cycle, catalog);
+            if (FleetEnabled) return RefreshFleet(cycle, catalog) || investmentChanged;
+            bool changed = PrepareMarket(cycle) || investmentChanged;
             if (QuoteSignalVersion < 1) { QuoteSignalVersion = 1; changed = true; }
             for (int slot = 0; slot < 5; slot++)
             {
