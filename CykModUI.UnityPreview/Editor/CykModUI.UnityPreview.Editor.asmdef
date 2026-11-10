@@ -1,0 +1,6 @@
+{
+  "name": "CykModUI.UnityPreview.Editor",
+  "rootNamespace": "CykModUI.UnityPreview",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

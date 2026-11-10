@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\CykModUI\Framework\UIState.cs" Link="UIState.cs" />
+    <Compile Include="..\CykModUI\Framework\UILifetime.cs" Link="UILifetime.cs" />
+    <Compile Include="..\CykModUI\Framework\UILazyValue.cs" Link="UILazyValue.cs" />
+  </ItemGroup>
+</Project>
