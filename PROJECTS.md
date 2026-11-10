@@ -1,6 +1,6 @@
 # 项目索引
 
-本仓库共 32 个 C# 项目，全部已加入 `NOIMods.sln`。保留现有源码目录和项目引用，按用途在此索引中分类。`StorageNetwork` 是储存网络的维护目录。
+本仓库共 36 个 C# 项目，全部已加入 `NOIMods.sln`。保留现有源码目录和项目引用，按用途在此索引中分类。`StorageNetwork` 是储存网络的维护目录。
 
 ## 项目与构建状态
 
@@ -9,6 +9,9 @@
 | 项目入口 | 类型 | 目标框架 | Release 构建 |
 |---|---|---|---|
 | [AutomaticHarvest](./AutomaticHarvest/AutomaticHarvest.csproj) | 模组 | netstandard2.1 | 通过 |
+| [CykModUI](./CykModUI/CykModUI.csproj) | UI 库 | netstandard2.1 | 2026-11-10 独立编译通过 |
+| [CykModUI.Tests](./CykModUI.Tests/CykModUI.Tests.csproj) | 框架验证 | net8.0 | 2026-11-10 十一项检查通过 |
+| [CykModUIDemo](./CykModUIDemo/CykModUIDemo.csproj) | UI 演示模组 | netstandard2.1 | 2026-11-10 独立编译通过 |
 | [CykModUtils](./CykModUtils/CykModUtils.csproj) | 工具 / 示例 | netstandard2.1 | 通过 |
 | [DarkMoonGalaxy](./DarkMoonGalaxyTree/DarkMoonGalaxy.csproj) | 模组 | netstandard2.1 | 通过 |
 | [DebugUI](./DebugUI/DebugUI.csproj) | 工具 / 示例 | netstandard2.1 | 通过 |
@@ -29,6 +32,7 @@
 | [ONIResourceBridge](./ONIResourceBridge/ONIResourceBridge.csproj) | 工具 / 示例 | netstandard2.1 | 通过 |
 | [ONIVisualEnhancer](./ONIVisualEnhancer/ONIVisualEnhancer.csproj) | 模组 | netstandard2.1 | 通过 |
 | [OxygenConsumingPlant](./OxygenConsumingPlant/OxygenConsumingPlant.csproj) | 模组 | netstandard2.1 | 失败，见下表 |
+| [RealisticLighting](./RealisticLighting/RealisticLighting.csproj) | 模组 | netstandard2.1 | 通过 |
 | [RunningOutOfTime](./RunningOutOfTime/RunningOutOfTime.csproj) | 模组 | netstandard2.1 | 失败，见下表 |
 | [SN_DuplicantGenetics](./SN_DuplicantGenetics/SN_DuplicantGenetics.csproj) | 工具 / 示例 | netstandard2.1 | 通过 |
 | [StorageNetwork.Tests](./StorageNetwork.Tests/StorageNetwork.Tests.csproj) | 验证 | net8.0 | 通过 |
