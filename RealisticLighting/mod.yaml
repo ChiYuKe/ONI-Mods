@@ -1,0 +1,7 @@
+title: "Realistic Lighting"
+description: "真实光照：场景默认全黑，只有被照亮的地方可见，墙体与山体会遮挡光线。顶栏可一键开关。"
+staticID: "RealisticLighting"
+supportedContent: ALL
+minimumSupportedBuild: 525812
+version: 0.1.0
+APIVersion: 2
