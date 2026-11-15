@@ -15,6 +15,7 @@ namespace StorageNetwork.UI
         private const float BodyWidth = 280f;
         private const float FallbackBodyHeight = 360f;
 
+        private static Sprite progressFillSprite;
         private StorageNetworkOrderProductionCenter center;
         private Transform root;
         private KButton engraveButton;
@@ -160,21 +161,27 @@ namespace StorageNetwork.UI
                 Destroy(root.GetChild(i).gameObject);
             }
 
-            CreateAssetBundlePanel();
+            CreatePanel();
         }
 
-        private void CreateAssetBundlePanel()
+        private void CreatePanel()
         {
-            GameObject prefab = StorageNetworkAssetBundles.GetEngravingOrderPanelPrefab();
-            if (prefab == null)
+            // The shipped bundle contains Direct3D shader data, which Unity reads during LoadAsset.
+            var graphicsApi = SystemInfo.graphicsDeviceType;
+            GameObject prefab = Application.platform == RuntimePlatform.WindowsPlayer
+                && (graphicsApi == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11
+                    || graphicsApi == UnityEngine.Rendering.GraphicsDeviceType.Direct3D12)
+                ? StorageNetworkAssetBundles.GetEngravingOrderPanelPrefab()
+                : null;
+            GameObject holder = CreateEmbeddedPrefabHolder();
+            GameObject panel = prefab != null
+                ? Instantiate(prefab, holder.transform, false)
+                : BuildPlatformIndependentPanel(holder.transform);
+            if (prefab != null)
             {
-                Debug.LogError("[StorageNetwork][AB] Order center side screen could not load embedded prefab.");
-                return;
+                ConfigureEmbeddedPrefabLayout(holder, panel);
             }
 
-            GameObject holder = CreateEmbeddedPrefabHolder();
-            GameObject panel = Instantiate(prefab, holder.transform, false);
-            ConfigureEmbeddedPrefabLayout(holder, panel);
             PreparePrefabText(panel);
             SetStaticPrefabText(panel);
 
@@ -245,6 +252,133 @@ namespace StorageNetwork.UI
             SetButtonInteractable(orderButton, true);
 
             RefreshPrefabPanel();
+        }
+
+        private static GameObject BuildPlatformIndependentPanel(Transform parent)
+        {
+            GameObject panel = new GameObject("OrderProductionCenterPanel", typeof(RectTransform));
+            panel.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)panel.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            VerticalLayoutGroup layout = panel.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 6, 6);
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+
+            CreatePanelLabel(CreatePanelRow(panel.transform, "EngraveHeader", 20f).transform, "TitleLabel", TextAlignmentOptions.Left);
+            CreatePanelButton(panel.transform, "EngraveButton", 0f);
+            CreatePanelLabel(CreatePanelRow(panel.transform, "DiskHeader", 20f).transform, "TitleLabel", TextAlignmentOptions.Left);
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject slot = CreatePanelRow(panel.transform, "Slot" + i + "Row", 28f);
+                HorizontalLayoutGroup slotLayout = slot.AddComponent<HorizontalLayoutGroup>();
+                slotLayout.spacing = 6f;
+                slotLayout.childControlWidth = true;
+                slotLayout.childControlHeight = true;
+                slotLayout.childForceExpandWidth = false;
+                slotLayout.childForceExpandHeight = true;
+                TextMeshProUGUI label = CreatePanelLabel(slot.transform, "Slot" + i + "Label", TextAlignmentOptions.Left);
+                LayoutElement labelLayout = label.gameObject.AddComponent<LayoutElement>();
+                labelLayout.minWidth = 0f;
+                labelLayout.preferredWidth = 0f;
+                labelLayout.flexibleWidth = 1f;
+                CreatePanelButton(slot.transform, "Slot" + i + "Button", 94f);
+            }
+
+            CreatePanelLabel(CreatePanelRow(panel.transform, "OrderHeader", 20f).transform, "TitleLabel", TextAlignmentOptions.Left);
+            CreatePanelButton(panel.transform, "OrderButton", 0f);
+            CreatePanelLabel(CreatePanelRow(panel.transform, "ProgressBarHeader", 20f).transform, "TitleLabel", TextAlignmentOptions.Left);
+            for (int i = 0; i < 3; i++)
+            {
+                CreatePanelProgressRow(panel.transform, i);
+            }
+
+            return panel;
+        }
+
+        private static GameObject CreatePanelRow(Transform parent, string name, float height)
+        {
+            GameObject row = new GameObject(name, typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            row.AddComponent<LayoutElement>().preferredHeight = height;
+            return row;
+        }
+
+        private static TextMeshProUGUI CreatePanelLabel(Transform parent, string name, TextAlignmentOptions alignment)
+        {
+            GameObject labelObject = new GameObject(name, typeof(RectTransform));
+            labelObject.transform.SetParent(parent, false);
+            TextMeshProUGUI label = labelObject.AddComponent<TextMeshProUGUI>();
+            label.alignment = alignment;
+            label.fontSize = 13f;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 9f;
+            label.fontSizeMax = 13f;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            StretchTextToParent(label);
+            return label;
+        }
+
+        private static void CreatePanelButton(Transform parent, string name, float width)
+        {
+            GameObject buttonObject = CreatePanelRow(parent, name, 28f);
+            buttonObject.GetComponent<LayoutElement>().preferredWidth = width;
+            KImage image = buttonObject.AddComponent<KImage>();
+            KButton button = buttonObject.AddComponent<KButton>();
+            button.bgImage = image;
+            button.additionalKImages = new KImage[0];
+            button.soundPlayer = new ButtonSoundPlayer();
+            button.isInteractable = true;
+            CreatePanelLabel(buttonObject.transform, "Label", TextAlignmentOptions.Center);
+        }
+
+        private static void CreatePanelProgressRow(Transform parent, int index)
+        {
+            GameObject row = CreatePanelRow(parent, "Slot" + index + "RowProgressBar", 24f);
+            GameObject track = new GameObject("Track", typeof(RectTransform), typeof(Image));
+            track.transform.SetParent(row.transform, false);
+            RectTransform trackRect = (RectTransform)track.transform;
+            trackRect.anchorMin = Vector2.zero;
+            trackRect.anchorMax = Vector2.one;
+            trackRect.offsetMin = new Vector2(28f, 4f);
+            trackRect.offsetMax = new Vector2(0f, -4f);
+            Image background = track.GetComponent<Image>();
+            background.color = new Color(0.15f, 0.17f, 0.21f);
+            background.raycastTarget = false;
+
+            GameObject fillObject = new GameObject("Fill", typeof(RectTransform));
+            fillObject.transform.SetParent(track.transform, false);
+            RectTransform fillRect = (RectTransform)fillObject.transform;
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            if (progressFillSprite == null)
+            {
+                Texture2D texture = Texture2D.whiteTexture;
+                progressFillSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+            }
+            KImage fill = fillObject.AddComponent<KImage>();
+            fill.sprite = progressFillSprite;
+            fill.color = new Color(0.27f, 0.68f, 0.91f);
+            fill.raycastTarget = false;
+
+            GameObject iconObject = new GameObject("ProgressBarIcon", typeof(RectTransform));
+            iconObject.transform.SetParent(row.transform, false);
+            RectTransform iconRect = (RectTransform)iconObject.transform;
+            iconRect.anchorMin = new Vector2(0f, 0.5f);
+            iconRect.anchorMax = iconRect.anchorMin;
+            iconRect.pivot = new Vector2(0f, 0.5f);
+            iconRect.anchoredPosition = Vector2.zero;
+            iconRect.sizeDelta = new Vector2(24f, 24f);
+            iconObject.AddComponent<KImage>().raycastTarget = false;
         }
 
         private static void SetButtonTooltip(KButton button, string text)
