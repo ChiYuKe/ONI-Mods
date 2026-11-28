@@ -273,3 +273,16 @@ history.Clear();
 宿主退出时清理自己持有的缓存、任务和 KScreen。窗口视图可调用 `window.Close()`，或随父屏幕一起销毁。
 
 `UIBuilder.ClearStyleCache()` 会销毁库的共享样式，只能在所有使用它们的窗口关闭后调用。多个模组共用本库时，不要在关闭一个演示窗口时清除共享样式。
+## 单选与进度条
+
+```csharp
+var mode = new UIState<int>(1);       // 默认选中第二项
+var stored = new UIState<float>(25f);
+
+ui.Choice("分拣模式", mode, "手动", "自动", "暂停");
+ui.Progress("仓库容量", stored, max: 100f);
+
+stored.Value = 75f;                   // 自动显示 75%
+```
+
+`Choice` 的索引从 0 开始。点击会写回状态，程序也可以修改状态来切换选项；越界索引表示未选中。`Progress` 会把显示限制在 0–100%，不修改传入的状态。

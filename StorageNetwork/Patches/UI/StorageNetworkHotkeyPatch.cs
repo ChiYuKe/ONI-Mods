@@ -21,7 +21,7 @@ namespace StorageNetwork.Patches
 
                 List<BindingEntry> bindings = new List<BindingEntry>(__result)
                 {
-                    new BindingEntry("Management", GamepadButton.NumButtons, KKeyCode.Q, Modifier.None, Action, true, false)
+                    new BindingEntry("Management", GamepadButton.NumButtons, KKeyCode.Q, Modifier.Shift, Action, true, false)
                 };
                 __result = bindings.ToArray();
             }

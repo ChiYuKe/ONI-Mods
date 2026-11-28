@@ -19,6 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CykModUI\CykModUI.csproj" />
+    <Compile Include="..\CykModUI.UnityPreview\Editor\GalleryPage.cs" Link="GalleryPage.cs" />
     <None Update="mod.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Update="mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\CykModUI\API_EXAMPLES.md" Link="API_EXAMPLES.md" CopyToOutputDirectory="PreserveNewest" />

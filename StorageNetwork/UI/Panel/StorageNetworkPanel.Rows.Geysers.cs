@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using StorageNetwork.Core;
 using TMPro;
@@ -87,7 +88,9 @@ namespace StorageNetwork.UI
             layout.childForceExpandHeight = false;
             layout.childForceExpandWidth = true;
 
-            foreach (Descriptor descriptor in geyser.GetDescriptors(geyser.gameObject).Where(descriptor => descriptor.type == Descriptor.DescriptorType.Effect))
+            var descriptors = new List<Descriptor>();
+            geyser.CollectDescriptors(geyser.gameObject, descriptors);
+            foreach (Descriptor descriptor in descriptors.Where(descriptor => descriptor.type == Descriptor.DescriptorType.Effect))
             {
                 TextMeshProUGUI text = CreateText("GeyserDescriptor", details.transform, StorageNetworkTextFormatting.StripKleiLinkFormatting(descriptor.text), 11, TextAlignmentOptions.MidlineLeft);
                 text.color = new Color(0.22f, 0.23f, 0.22f, 1f);

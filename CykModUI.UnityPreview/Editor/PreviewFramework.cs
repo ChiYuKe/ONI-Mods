@@ -15,6 +15,7 @@ namespace CykModUI.UnityPreview
         public virtual Vector2 Size => new Vector2(820f, 740f);
         public UITheme Theme { get; set; } = new UITheme();
         public abstract void Build(UIContainer ui);
+        public virtual void OnOpened() { }
     }
 
     public static class UI
@@ -69,8 +70,9 @@ namespace CykModUI.UnityPreview
             var theme = page.Theme;
             var frame = new VisualElement { name = "CykModUIFrame" };
             frame.style.flexGrow = 1;
-            frame.style.backgroundColor = theme.Background;
-            UIStyle.Padding(frame, 6);
+            UIStyle.Skin(frame, "web_box", theme.Background);
+            UIStyle.Padding(frame, 8);
+            frame.style.paddingTop = 6;
             rootVisualElement.Add(frame);
             var header = new VisualElement { name = "Header" };
             header.style.flexDirection = FlexDirection.Row;
@@ -78,7 +80,9 @@ namespace CykModUI.UnityPreview
             header.style.minHeight = theme.HeaderHeight;
             header.style.backgroundColor = theme.Header;
             header.style.alignItems = Align.Center;
-            UIStyle.Padding(header, 6);
+            header.style.marginLeft = header.style.marginRight = -2;
+            header.style.paddingLeft = 12;
+            header.style.paddingRight = 6;
             frame.Add(header);
             var title = new Label(page.Title);
             title.style.color = theme.HeaderText;
@@ -86,19 +90,23 @@ namespace CykModUI.UnityPreview
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             title.style.flexGrow = 1;
             header.Add(title);
-            var close = new UnityEngine.UIElements.Button(Close) { text = "×" };
-            UIStyle.Button(close, theme);
-            close.style.width = 26;
-            close.style.height = 22;
-            close.style.minHeight = 22;
-            header.Add(close);
+            var close = new UIButton("", Close, theme, lifetime).Icon("cancel");
+            close.Root.style.flexGrow = close.Root.style.flexShrink = 0;
+            close.Root.style.width = 28;
+            close.Root.style.height = close.Root.style.minHeight = 26;
+            close.Tooltip("关闭");
+            header.Add(close.Root);
             var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "Content" };
             scroll.style.flexGrow = 1;
-            scroll.style.marginTop = 6;
+            scroll.style.marginTop = 8;
             scroll.style.backgroundColor = theme.ContentBackground;
             UIStyle.Padding(scroll.contentContainer, theme.Padding);
             frame.Add(scroll);
-            try { page.Build(new UIContainer(scroll.contentContainer, theme, lifetime)); }
+            try
+            {
+                page.Build(new UIContainer(scroll.contentContainer, theme, lifetime));
+                page.OnOpened();
+            }
             catch { Release(); throw; }
         }
     }
@@ -219,7 +227,7 @@ namespace CykModUI.UnityPreview
         public UITab(string title, System.Action<UIContainer> build) { Title = title; Build = build; }
     }
 
-    public sealed class UIContainer
+    public sealed partial class UIContainer
     {
         public VisualElement Root { get; }
         public UITheme Theme { get; }
@@ -305,7 +313,13 @@ namespace CykModUI.UnityPreview
             var field = new UnityEngine.UIElements.TextField { isDelayed = true, maxLength = maxLength };
             UIStyle.Field(field, Theme);
             Add(field);
-            lifetime.Own(state.Subscribe(value => field.SetValueWithoutNotify(value ?? "")));
+            lifetime.Own(state.Subscribe(value =>
+            {
+                string normalized = value ?? "";
+                if (normalized.Length > maxLength) normalized = normalized.Substring(0, maxLength);
+                field.SetValueWithoutNotify(normalized);
+                state.Value = normalized;
+            }));
             EventCallback<ChangeEvent<string>> change = e => state.Value = e.newValue;
             field.RegisterValueChangedCallback(change);
             lifetime.OnDispose(() => field.UnregisterValueChangedCallback(change));
@@ -332,6 +346,66 @@ namespace CykModUI.UnityPreview
             lifetime.OnDispose(() => field.UnregisterValueChangedCallback(change));
             return new UIElement(field, lifetime);
         }
+        public UIElement Choice(string title, UIState<int> state, params string[] options)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            if (options == null || options.Length == 0)
+                throw new ArgumentException("At least one option is required.", nameof(options));
+            var group = Column(body =>
+            {
+                if (!string.IsNullOrEmpty(title)) body.Text(title).Color(Theme.Muted);
+                var buttons = new UIButton[options.Length];
+                body.Row(row =>
+                {
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        int index = i;
+                        buttons[i] = row.Button(options[i], () => state.Value = index);
+                    }
+                });
+                int selected = -1;
+                body.lifetime.Own(state.Subscribe(value =>
+                {
+                    int next = value >= 0 && value < buttons.Length ? value : -1;
+                    if (next == selected) return;
+                    if (selected >= 0) buttons[selected].SetSelected(false);
+                    if (next >= 0) buttons[next].SetSelected(true);
+                    selected = next;
+                }));
+            });
+            return new UIElement(group.Root, group.lifetime);
+        }
+
+        public UIElement Progress(string title, UIState<float> state, float max = 100f)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            if (!(max > 0f) || float.IsInfinity(max)) throw new ArgumentOutOfRangeException(nameof(max));
+            var group = Column(body =>
+            {
+                var caption = body.Text("").Color(Theme.Muted);
+                var track = new VisualElement { name = "progress-track", pickingMode = PickingMode.Ignore };
+                track.style.height = 10f;
+                track.style.flexShrink = 0;
+                track.style.backgroundColor = Theme.InputBackground;
+                body.Add(track);
+                var fill = new VisualElement { name = "progress-fill", pickingMode = PickingMode.Ignore };
+                fill.style.height = Length.Percent(100f);
+                fill.style.backgroundColor = Theme.Accent;
+                track.Add(fill);
+                int shownPercent = -1;
+                body.lifetime.Own(state.Subscribe(value =>
+                {
+                    float fraction = float.IsNaN(value) ? 0f : Mathf.Clamp01(value / max);
+                    fill.style.width = Length.Percent(fraction * 100f);
+                    int percent = Mathf.RoundToInt(fraction * 100f);
+                    if (percent == shownPercent) return;
+                    shownPercent = percent;
+                    caption.Text.text = string.IsNullOrEmpty(title) ? percent + "%" : title + " · " + percent + "%";
+                }));
+            });
+            return new UIElement(group.Root, group.lifetime);
+        }
+
         public void Tabs(params UITab[] tabs)
         {
             if (tabs == null || tabs.Length == 0) return;
@@ -354,27 +428,52 @@ namespace CykModUI.UnityPreview
                 buttons[index].SetSelected(true);
                 previous = index;
             }
-            Row(nav => { for (int i = 0; i < tabs.Length; i++) { int index = i; buttons[i] = nav.Button(tabs[i].Title, () => Select(index)); } });
+            var nav = Row(row =>
+            {
+                for (int i = 0; i < tabs.Length; i++)
+                {
+                    int index = i;
+                    buttons[i] = row.Button(tabs[i].Title, () => Select(index));
+                }
+            });
+            UIStyle.Padding(nav.Root, 4);
+            nav.Root.style.backgroundColor = Theme.Surface;
             Add(host);
             Select(0);
         }
         public void Code(string code)
         {
-            var foldout = new Foldout { text = "调用示例", value = false };
-            foldout.style.color = Theme.Muted;
-            Add(foldout);
-            bool built = false;
-            foldout.RegisterValueChangedCallback(e =>
+            Foldout("调用示例", body =>
             {
-                if (!e.newValue || built) return;
-                built = true;
-                var label = new Label(code) { enableRichText = false };
-                label.style.whiteSpace = WhiteSpace.Normal;
-                label.style.color = Theme.Text;
-                label.style.backgroundColor = Theme.InputBackground;
-                UIStyle.Padding(label, 10);
-                foldout.Add(label);
+                UIStyle.Padding(body.Root, Theme.Padding);
+                body.Root.style.backgroundColor = Theme.InputBackground;
+                body.Text(code).Color(Theme.Muted).Text.style.fontSize = Mathf.Max(10, Theme.FontSize - 2);
             });
+        }
+
+        public UIElement Foldout(string title, System.Action<UIContainer> build, bool expanded = false)
+        {
+            UIContainer host = null;
+            UIButton toggle = null;
+            bool built = false;
+            bool isExpanded = false;
+            void Select(bool next)
+            {
+                if (next && !built)
+                {
+                    host.Column(build);
+                    built = true;
+                }
+                isExpanded = next;
+                host.Root.style.display = next ? DisplayStyle.Flex : DisplayStyle.None;
+                toggle.SetText((next ? "− " : "+ ") + title);
+            }
+            toggle = Button("+ " + title, () => Select(!isExpanded));
+            toggle.Root.name = "foldout-toggle";
+            toggle.Root.style.height = toggle.Root.style.minHeight = 32f;
+            host = Column(_ => { });
+            Select(expanded);
+            return toggle;
         }
         public void OnDispose(System.Action cleanup) => lifetime.OnDispose(cleanup);
     }
@@ -398,6 +497,16 @@ namespace CykModUI.UnityPreview
             if (root.style.backgroundImage.value.sprite != null) root.style.unityBackgroundImageTintColor = color;
             else root.style.backgroundColor = color;
         }
+        internal static void Skin(VisualElement root, string name, Color color)
+        {
+            var sprite = Sprite(name);
+            if (sprite != null)
+            {
+                root.style.backgroundImage = new StyleBackground(sprite);
+                root.style.unitySliceScale = 0.5f;
+            }
+            Tint(root, color);
+        }
         internal static void Button(UnityEngine.UIElements.Button button, UITheme theme)
         {
             button.style.height = theme.ControlHeight;
@@ -407,10 +516,8 @@ namespace CykModUI.UnityPreview
             button.style.flexGrow = 1;
             button.style.marginLeft = button.style.marginRight = button.style.marginTop = button.style.marginBottom = 0;
             button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth = 0;
-            var sprite = Sprite("web_button");
-            if (sprite != null) { button.style.backgroundImage = new StyleBackground(sprite); button.style.unitySliceScale = 0.5f; }
             Padding(button, 6);
-            Tint(button, theme.Button);
+            Skin(button, "web_button", theme.Button);
         }
         internal static void Field(VisualElement field, UITheme theme)
         {
