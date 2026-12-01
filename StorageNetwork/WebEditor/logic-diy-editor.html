@@ -1623,6 +1623,415 @@ const sidebarText = {
         select: ['Select', 'Routes one of 6 inputs to the output based on the selector value (0-5).']
     }
 };
+// Brazilian Portuguese UI translations; graph identifiers remain language independent.
+const ptEditorDictionary = {
+  "+ Step": "+ Etapa",
+  "1 when at/above threshold": "1 quando igual ou acima do limite",
+  "1 when below threshold": "1 quando abaixo do limite",
+  "1 when in range": "1 quando dentro da faixa",
+  "1=Operational, 0=Not operational": "1=Operacional, 0=Não operacional",
+  "32×32 pixel array. 4 Bit inputs form 0-15 colour, Clock rising edge writes and advances.": "Matriz de 32×32 pixels. As 4 entradas de bits formam uma cor de 0 a 15; a borda de subida do relógio grava o pixel e avança.",
+  "4-Port Output": "Saída de 4 Portas",
+  "4-Way Cycle": "Ciclo de 4 Vias",
+  "4-Way Merge": "Combinador de 4 Vias",
+  "4-Way Split": "Separador de 4 Vias",
+  "4-bit signal (0-15)": "Sinal de 4 bits (0 a 15)",
+  "AND": "AND",
+  "Active": "Ativo",
+  "Add": "Somar",
+  "Add Node": "Adicionar Nó",
+  "Add note": "Adicionar nota",
+  "Adds two input values.": "Soma os valores de duas entradas.",
+  "Advance": "Avançar",
+  "Advance rising edge moves to the next step, Reset returns to S0. Outputs the current step value and step index.": "A borda de subida em Avançar muda para a próxima etapa; Reiniciar retorna à etapa S0. As saídas fornecem o valor e o índice da etapa atual.",
+  "Align selected nodes and reroutes to the bottom edge.": "Alinha os nós e pontos de passagem selecionados pela borda inferior.",
+  "Align selected nodes and reroutes to the left edge.": "Alinha os nós e pontos de passagem selecionados pela borda esquerda.",
+  "Align selected nodes and reroutes to the right edge.": "Alinha os nós e pontos de passagem selecionados pela borda direita.",
+  "Align selected nodes and reroutes to the top edge.": "Alinha os nós e pontos de passagem selecionados pela borda superior.",
+  "All true": "Todos verdadeiros",
+  "Alt + click link": "Alt + clique na conexão",
+  "Alt + click reroute": "Alt + clique no ponto de passagem",
+  "Always outputs an active signal.": "Sempre emite um sinal ativo.",
+  "Always outputs an inactive signal.": "Sempre emite um sinal inativo.",
+  "Any true": "Qualquer verdadeiro",
+  "Apply all": "Aplicar tudo",
+  "Auto-saved": "Salvo automaticamente",
+  "Auto-saving...": "Salvando automaticamente...",
+  "Available": "Disponível",
+  "Back": "Voltar",
+  "Battery Capacity": "Capacidade das Baterias",
+  "Battery capacity": "Capacidade das baterias",
+  "Beats": "Tempos",
+  "Bit splitter": "Separador de bits",
+  "Blue square: continuous signal output": "Quadrado azul: saída de sinal contínuo",
+  "Blueprint imported": "Projeto importado",
+  "Boolean": "Lógica Booleana",
+  "Box-select nodes and reroute nodes. Hold Shift to add to the selection.": "Seleciona nós e pontos de passagem com uma caixa. Segure Shift para adicionar à seleção.",
+  "Building": "Construção",
+  "Building Ready": "Construção Operacional",
+  "Building Signal": "Sinal da Construção",
+  "Building output signal": "Sinal de saída da construção",
+  "Bulk edit": "Editar em lote",
+  "Cancel": "Cancelar",
+  "Cancel the current temporary editor operation or close an open panel.": "Cancela a operação temporária do editor ou fecha um painel aberto.",
+  "Chance": "Probabilidade",
+  "Change pulse": "Pulso de mudança",
+  "Choose a building with an automation output port and output its current signal value. The current building is excluded.": "Escolha uma construção com porta de saída de automação para ler seu sinal atual. A própria construção é excluída.",
+  "Choose a building; outputs true when it can operate.": "Escolha uma construção; emite verdadeiro quando ela pode funcionar.",
+  "Choose building": "Escolher construção",
+  "Choose material": "Escolher material",
+  "Choose value": "Escolher valor",
+  "Clamp": "Limitar",
+  "Clamp range": "Faixa de limitação",
+  "Clamped result": "Resultado limitado",
+  "Click to choose building": "Clique para escolher a construção",
+  "Click to choose material": "Clique para escolher o material",
+  "Collapse": "Recolher",
+  "Combines 4 boolean inputs into a single 0-15 combined signal (Port0=1, Port1=2, Port2=4, Port3=8).": "Combina 4 entradas booleanas em um sinal de 0 a 15 (Porta0=1, Porta1=2, Porta2=4, Porta3=8).",
+  "Composite signal (0-15)": "Sinal combinado (0 a 15)",
+  "Condition": "Condição",
+  "Condition true": "Condição verdadeira",
+  "Conditions": "Condições",
+  "Connect this node with ports in the graph.": "Conecte as portas deste nó ao circuito.",
+  "Connected to game": "Conectado ao jogo",
+  "Constant Value": "Valor Constante",
+  "Constant signal": "Sinal constante",
+  "Constant value": "Valor constante",
+  "Constrains the value between min and max.": "Restringe o valor aos limites mínimo e máximo.",
+  "Continuous signal": "Sinal contínuo",
+  "Copy and paste selected nodes.": "Copia e cola os nós selecionados.",
+  "Count value": "Valor da contagem",
+  "Counter": "Contador",
+  "Create a link between compatible output and input pins.": "Cria uma conexão entre portas de saída e de entrada compatíveis.",
+  "Ctrl + C / Ctrl + V": "Ctrl + C / Ctrl + V",
+  "Ctrl + Y / Ctrl + Shift + Z": "Ctrl + Y / Ctrl + Shift + Z",
+  "Ctrl + Z": "Ctrl + Z",
+  "Ctrl + drag connected port": "Ctrl + arrastar porta conectada",
+  "Current": "Atual",
+  "Current material amount (kg)": "Quantidade atual do material (kg)",
+  "Current step": "Etapa atual",
+  "Cycles a value of 1 across four output ports.": "Alterna o valor 1 entre quatro portas de saída.",
+  "Dark mode": "Modo escuro",
+  "Debug": "Depuração",
+  "Decrease pulse": "Pulso de redução",
+  "Delay": "Atraso",
+  "Delay time": "Tempo de atraso",
+  "Delayed": "Atrasado",
+  "Delayed output": "Saída atrasada",
+  "Delaying...": "Aguardando atraso...",
+  "Delete / Backspace": "Delete / Backspace",
+  "Delete selected nodes, reroute nodes, and their attached links.": "Exclui os nós e pontos de passagem selecionados, junto com suas conexões.",
+  "Delete that link.": "Exclui essa conexão.",
+  "Delete the reroute node and its attached links.": "Exclui o ponto de passagem e suas conexões.",
+  "Different": "Diferentes",
+  "Disconnected": "Desconectado",
+  "Displays the truth state and numeric value of one input wire.": "Mostra o estado lógico e o valor numérico de uma conexão de entrada.",
+  "Divide": "Dividir",
+  "Divides input A by input B.": "Divide a entrada A pela entrada B.",
+  "Double-click link": "Clique duplo na conexão",
+  "Double-click to rename": "Clique duas vezes para renomear",
+  "Drag nodes in, pull wires between ports. Wheel zoom, right-drag pan; box-select, Delete remove, Ctrl+C/V copy/paste; Alt+click wire to delete, Ctrl+drag a connected port to move wires, double-click wire for waypoint, click X to delete node.": "Arraste nós para o circuito e conecte suas portas. Roda do mouse: zoom; arrastar com o botão direito: mover a área. Selecione por caixa; Delete exclui; Ctrl+C/V copia e cola. Alt+clique exclui uma conexão; Ctrl+arrastar uma porta move as conexões; clique duplo na conexão adiciona um ponto de passagem; X exclui o nó.",
+  "Drag out a branch from this endpoint": "Arraste deste ponto para criar uma ramificação",
+  "Drag to move; drag right endpoint to branch; Alt+click to delete": "Arraste para mover; arraste a porta à direita para ramificar; Alt+clique exclui",
+  "Dual-threshold comparator. Output goes to 1 above upper threshold, drops to 0 below lower threshold, and holds in between. Prevents rapid toggling near a single threshold.": "Comparador com dois limites. A saída passa a 1 acima do limite superior e a 0 abaixo do inferior, mantendo o estado entre eles. Evita alternâncias rápidas perto de um único limite.",
+  "Edge Pulse": "Pulso na Borda de Subida",
+  "Edit rows": "Editar linhas",
+  "Emits one pulse for an increase, decrease, or any value change.": "Emite um pulso quando o valor aumenta, diminui ou sofre qualquer alteração.",
+  "Ensures the output stays active for at least the configured duration after a rising edge. Short pulses are stretched; long signals pass through unchanged.": "Mantém a saída ativa por pelo menos o tempo configurado após uma borda de subida. Pulsos curtos são prolongados; sinais longos passam sem alteração.",
+  "Enter at least one note.": "Informe pelo menos uma nota.",
+  "Equal": "Igual",
+  "Escape": "Escape",
+  "Expand": "Expandir",
+  "Export Blueprint": "Exportar Projeto",
+  "FALSE": "FALSE",
+  "Failed to parse blueprint file: ": "Falha ao interpretar o arquivo de projeto: ",
+  "False→B": "Falso→B",
+  "Fit All": "Enquadrar Tudo",
+  "Flips output between 0 and 1 on each rising-edge pulse.": "Alterna a saída entre 0 e 1 a cada pulso na borda de subida.",
+  "Format: E:2 D:3 C#:4 R:1 (note:beats)": "Formato: E:2 D:3 C#:4 R:1 (nota:tempos)",
+  "GAP": "INTERVALO",
+  "Game closed": "Jogo fechado",
+  "Game closed, closing editor...": "O jogo foi fechado. Fechando o editor...",
+  "Global refresh failed": "Falha na atualização geral",
+  "Greater Than": "Maior Que",
+  "Green": "Verde",
+  "Group": "Grupo",
+  "Group Box": "Caixa de Agrupamento",
+  "Hold R + left click": "Segurar R + clique esquerdo",
+  "Holding...": "Mantendo sinal...",
+  "Hysteresis": "Histerese",
+  "Hysteresis output": "Saída com histerese",
+  "Idle": "Ocioso",
+  "Import Blueprint": "Importar Projeto",
+  "Importing will replace the current graph. Continue?": "A importação substituirá o circuito atual. Continuar?",
+  "In": "Entrada",
+  "In ": "Entrada ",
+  "In 0": "Entrada 0",
+  "In 1": "Entrada 1",
+  "In 10": "Entrada 10",
+  "In 11": "Entrada 11",
+  "In 2": "Entrada 2",
+  "In 3": "Entrada 3",
+  "In 4": "Entrada 4",
+  "In 5": "Entrada 5",
+  "In 6": "Entrada 6",
+  "In 7": "Entrada 7",
+  "In 8": "Entrada 8",
+  "In 9": "Entrada 9",
+  "In range": "Dentro da faixa",
+  "Increase pulse": "Pulso de aumento",
+  "Increments on Pulse rising edge; Reset clears the count.": "Incrementa a contagem na borda de subida de Pulso; Reiniciar zera a contagem.",
+  "Independent constant output": "Saída constante independente",
+  "Input": "Entrada",
+  "Input signal": "Sinal de entrada",
+  "Input value": "Valor de entrada",
+  "Insert a reroute node and continue drawing from its output pin.": "Insere um ponto de passagem e continua a conexão a partir da porta de saída dele.",
+  "Insert a reroute node into the link.": "Insere um ponto de passagem na conexão.",
+  "Invalid blueprint file": "Arquivo de projeto inválido",
+  "Invalid entries": "Entradas inválidas",
+  "Invert AND": "Inverter AND",
+  "Invert OR": "Inverter OR",
+  "Invert signal": "Inverter sinal",
+  "Inverts AND; outputs false only when both inputs are true.": "Inverte AND; emite falso somente quando ambas as entradas são verdadeiras.",
+  "Inverts OR; outputs true only when both inputs are false.": "Inverte OR; emite verdadeiro somente quando ambas as entradas são falsas.",
+  "Inverts the input signal.": "Inverte o sinal de entrada.",
+  "LOOP": "REPETIR",
+  "Language: English (Click to switch to Chinese / 切换为中文)": "Idioma: inglês. Clique para mudar para chinês.",
+  "Latch": "Trava de Estado",
+  "Latched output": "Saída memorizada",
+  "Left drag node / reroute": "Arrastar nó ou ponto de passagem",
+  "Left drag on blank canvas": "Arrastar com o botão esquerdo na área vazia",
+  "Less Than": "Menor Que",
+  "Light mode": "Modo claro",
+  "Linearly maps input from the In range to the Out range. In: 0~1000 → Out: 0~100 means input 500 outputs 50. Useful for proportional control.": "Converte linearmente um valor da faixa de entrada para a faixa de saída. Entrada de 0 a 1000 e saída de 0 a 100: o valor 500 produz 50. Útil no controle proporcional.",
+  "Live Signal Visualization": "Visualização de Sinais",
+  "Locate in game": "Localizar no jogo",
+  "Located target in game": "Alvo localizado no jogo",
+  "Logic Editor": "Editor de Lógica",
+  "Logic output": "Saída lógica",
+  "Map Range": "Conversor de Faixa",
+  "Map range": "Conversão de faixa",
+  "Mapped result": "Resultado convertido",
+  "Material Changed": "Mudança de Material",
+  "Material High": "Material Suficiente",
+  "Material Low": "Material Insuficiente",
+  "Material Source": "Fonte de Material",
+  "Material kg": "Material em kg",
+  "Math": "Matemática",
+  "Max": "Máx.",
+  "Maximum": "Máximo",
+  "Min": "Mín.",
+  "Min pulse": "Pulso mínimo",
+  "Minimum": "Mínimo",
+  "Modulo": "Resto da Divisão",
+  "Mouse wheel": "Roda do mouse",
+  "Move all links attached to that port to another compatible port.": "Move todas as conexões dessa porta para outra porta compatível.",
+  "Move the selected item. Dragging one selected reroute moves all selected reroutes.": "Move o item selecionado. Arrastar um ponto de passagem selecionado move todos os pontos de passagem selecionados.",
+  "Multiplies two input values.": "Multiplica os valores de duas entradas.",
+  "Multiply": "Multiplicar",
+  "Music Sequencer": "Sequenciador Musical",
+  "NAND": "NAND",
+  "NOR": "NOR",
+  "NOT": "NOT",
+  "Negate": "Negar Valor",
+  "Network": "Rede",
+  "Network Signal Output": "Saída de Sinal da Rede",
+  "Network Usage %": "Ocupação da Rede %",
+  "No building selected": "Nenhuma construção selecionada",
+  "No buildings available in this world": "Nenhuma construção disponível neste mundo",
+  "No description yet.": "Ainda não há descrição.",
+  "No matching materials found": "Nenhum material correspondente",
+  "No materials available in this network": "Nenhum material disponível nesta rede",
+  "No nodes found": "Nenhum nó encontrado",
+  "No other buildings with output ports in this world": "Nenhuma outra construção com saída de automação neste mundo",
+  "No output": "Sem saída",
+  "No ribbon wire": "Sem cabo de automação em fita",
+  "Node Guide": "Guia dos Nós",
+  "Non-zero is true": "Qualquer valor diferente de zero é verdadeiro",
+  "Note value (0-12)": "Valor da nota (0 a 12)",
+  "Number Change Detector": "Detector de Mudança Numérica",
+  "Numeric op": "Operação numérica",
+  "OR": "OR",
+  "Open the node insertion menu.": "Abre o menu de inserção de nós.",
+  "Orange square: pulse/interval output": "Quadrado laranja: saída de pulso ou intervalo",
+  "Organize": "Organização",
+  "Out": "Saída",
+  "Output": "Saída",
+  "Outputs A when condition is true; otherwise outputs B.": "Emite A quando a condição é verdadeira; caso contrário, emite B.",
+  "Outputs a pulse at the configured interval.": "Emite um pulso no intervalo configurado.",
+  "Outputs a short pulse on the rising edge of the input signal.": "Emite um pulso curto na borda de subida do sinal de entrada.",
+  "Outputs a short pulse when the selected material amount changes.": "Emite um pulso curto quando a quantidade do material escolhido muda.",
+  "Outputs currently stored mass in kg.": "Emite a massa armazenada atualmente em kg.",
+  "Outputs power storage percentage from 0 to 100.": "Emite a porcentagem de carga das baterias, de 0 a 100.",
+  "Outputs remaining battery capacity in J.": "Emite a capacidade restante das baterias em J.",
+  "Outputs remaining capacity in kg.": "Emite a capacidade restante em kg.",
+  "Outputs stored network power in J.": "Emite a energia armazenada na rede em J.",
+  "Outputs the larger of two input values.": "Emite o maior dos dois valores de entrada.",
+  "Outputs the negative of the input value.": "Emite o valor de entrada com o sinal numérico invertido.",
+  "Outputs the remainder after A is divided by B.": "Emite o resto da divisão de A por B.",
+  "Outputs the selected material amount in the storage network.": "Emite a quantidade do material escolhido na rede de armazenamento.",
+  "Outputs the smaller of two input values.": "Emite o menor dos dois valores de entrada.",
+  "Outputs this node's fixed numeric value.": "Emite o valor numérico fixo deste nó.",
+  "Outputs total battery capacity in J.": "Emite a capacidade total das baterias em J.",
+  "Outputs total storage network capacity in kg.": "Emite a capacidade total da rede de armazenamento em kg.",
+  "Outputs total storage network usage from 0 to 100.": "Emite a ocupação total da rede de armazenamento, de 0 a 100.",
+  "Outputs true after the input stays true for the configured time.": "Emite verdadeiro após a entrada permanecer verdadeira pelo tempo configurado.",
+  "Outputs true based on the configured probability.": "Emite verdadeiro conforme a probabilidade configurada.",
+  "Outputs true when any input is true.": "Emite verdadeiro quando qualquer entrada é verdadeira.",
+  "Outputs true when both input values are equal.": "Emite verdadeiro quando os dois valores de entrada são iguais.",
+  "Outputs true when both inputs are true.": "Emite verdadeiro quando ambas as entradas são verdadeiras.",
+  "Outputs true when input A is greater than input B.": "Emite verdadeiro quando a entrada A é maior que a entrada B.",
+  "Outputs true when input A is less than input B.": "Emite verdadeiro quando a entrada A é menor que a entrada B.",
+  "Outputs true when the input is between min and max.": "Emite verdadeiro quando a entrada está entre os limites mínimo e máximo.",
+  "Outputs true when the selected material is at or above this node threshold.": "Emite verdadeiro quando a quantidade do material é igual ou superior ao limite deste nó.",
+  "Outputs true when the selected material is below this node threshold.": "Emite verdadeiro quando a quantidade do material está abaixo do limite deste nó.",
+  "Outputs true when the two inputs are different.": "Emite verdadeiro quando as duas entradas são diferentes.",
+  "Pan the canvas.": "Move a área do circuito.",
+  "Pixel Screen": "Tela de Pixels",
+  "Place a standalone reroute node at the clicked canvas position.": "Insere um ponto de passagem independente na posição clicada.",
+  "Play / Pause": "Reproduzir / Pausar",
+  "Plays notes and rests by BPM and outputs Music Box values 0-12.": "Reproduz notas e pausas conforme o BPM, emitindo valores de 0 a 12 para a Caixa de Música.",
+  "Port": "Porta",
+  "Port Legend": "Legenda das Portas",
+  "Port → Port drag": "Arrastar de uma porta a outra",
+  "Port0 (1)": "Porta0 (1)",
+  "Port0 (val 1)": "Porta0 (valor 1)",
+  "Port1 (2)": "Porta1 (2)",
+  "Port1 (val 2)": "Porta1 (valor 2)",
+  "Port2 (4)": "Porta2 (4)",
+  "Port2 (val 4)": "Porta2 (valor 4)",
+  "Port3 (8)": "Porta3 (8)",
+  "Port3 (val 8)": "Porta3 (valor 8)",
+  "Power %": "Carga %",
+  "Power % (0-100)": "Carga % (0 a 100)",
+  "Probability output": "Saída probabilística",
+  "Pulse": "Pulso",
+  "Pulse / interval signal": "Sinal de pulso ou intervalo",
+  "Pulse Shaper": "Prolongador de Pulso",
+  "Pulse count": "Contagem de pulsos",
+  "Pulse input": "Entrada de pulso",
+  "Pulse interval": "Intervalo dos pulsos",
+  "Pulse signal": "Sinal de pulso",
+  "Q": "Q",
+  "R while drawing a link": "R durante a criação de uma conexão",
+  "Random Chance": "Probabilidade Aleatória",
+  "Range 0-100": "Faixa de 0 a 100",
+  "Range Check": "Verificador de Faixa",
+  "Reads a Storage Network signal output on reachable worlds.": "Lê a saída de sinal de uma Rede de Armazenamento em um mundo acessível.",
+  "Ready": "Pronto",
+  "Receives four independent automation output channels.": "Recebe quatro canais independentes de saída de automação.",
+  "Red": "Vermelho",
+  "Redo the previously undone graph edit.": "Refaz a alteração do circuito que foi desfeita.",
+  "Refresh All": "Atualizar Tudo",
+  "Refreshing all...": "Atualizando tudo...",
+  "Remainder": "Resto",
+  "Remaining": "Restante",
+  "Remaining Battery": "Capacidade Livre das Baterias",
+  "Remaining Capacity": "Capacidade Restante",
+  "Remaining capacity (J)": "Capacidade restante (J)",
+  "Remaining capacity (kg)": "Capacidade restante (kg)",
+  "Remote Pixel Screen": "Tela de Pixels Remota",
+  "Remove": "Remover",
+  "Reroute Node": "Ponto de Passagem",
+  "Reroute input port: connect incoming wire": "Porta de entrada do ponto de passagem: conecte a entrada do fio",
+  "Reroute point: drag to move, Alt+click to delete": "Ponto de passagem: arraste para mover; Alt+clique exclui",
+  "Reset": "Reiniciar",
+  "Rest": "Pausa",
+  "Restart": "Reiniciar",
+  "Right click blank canvas": "Clique direito na área vazia",
+  "Right drag": "Arrastar com o botão direito",
+  "Rising edge": "Borda de subida",
+  "Rising edge pulse": "Pulso na borda de subida",
+  "Routes a wire through one input pin and one output pin.": "Encaminha uma conexão entre uma porta de entrada e outra de saída.",
+  "Routes one of 6 inputs to the output based on the selector value (0-5).": "Encaminha uma das 6 entradas à saída conforme o valor do seletor (0 a 5).",
+  "Runtime refreshed": "Estado de execução atualizado",
+  "SR Latch": "Trava SR",
+  "Save failed": "Falha ao salvar",
+  "Save to Game": "Salvar no Jogo",
+  "Saved": "Salvo",
+  "Saving...": "Salvando...",
+  "Search materials...": "Pesquisar materiais...",
+  "Search nodes...": "Pesquisar nós...",
+  "Select": "Selecionar",
+  "Select (Sel)": "Selecionar (Sel)",
+  "Selected input value": "Valor da entrada selecionada",
+  "Selector": "Seletor",
+  "Selects a reachable Pixel Pack and sends four inputs as one 0-15 automation value.": "Escolhe uma Tela de Pixels acessível e envia quatro entradas como um valor de automação de 0 a 15.",
+  "Sequence": "Sequenciador",
+  "Set": "Ativar",
+  "Set turns output on; Reset clears it.": "Ativar liga a saída; Reiniciar desliga a saída.",
+  "Shaped output": "Saída prolongada",
+  "Shift + A": "Shift + A",
+  "Shift + D": "Shift + D",
+  "Shift + S": "Shift + S",
+  "Shift + W": "Shift + W",
+  "Shortcuts & Canvas": "Atalhos e Área do Circuito",
+  "Signal": "Sinal",
+  "Signal Probe": "Monitor de Sinal",
+  "Signal under test": "Sinal em teste",
+  "Signal value (0-15)": "Valor do sinal (0 a 15)",
+  "Source": "Origem",
+  "Sources": "Fontes",
+  "Splits a 0-15 combined signal into 4 independent outputs (Port0=1, Port1=2, Port2=4, Port3=8), matching the output module port order.": "Separa um sinal combinado de 0 a 15 em 4 saídas independentes (Porta0=1, Porta1=2, Porta2=4, Porta3=8), na mesma ordem das portas do módulo de saída.",
+  "State": "Estado",
+  "Step sequencer": "Sequenciador de etapas",
+  "Storage Network signal value": "Valor do sinal da Rede de Armazenamento",
+  "Stored": "Armazenado",
+  "Stored Capacity": "Massa Armazenada",
+  "Stored Power": "Energia Armazenada",
+  "Stored capacity (kg)": "Massa armazenada (kg)",
+  "Stored power": "Energia armazenada",
+  "Stored power (J)": "Energia armazenada (J)",
+  "Subtract": "Subtrair",
+  "Subtracts input B from input A.": "Subtrai a entrada B da entrada A.",
+  "TRUE": "TRUE",
+  "Teal circle: continuous signal input": "Círculo verde-azulado: entrada de sinal contínuo",
+  "Test signal": "Sinal de teste",
+  "Test value": "Valor de teste",
+  "This building editor is already open. Closing duplicate window...": "O editor desta construção já está aberto. Fechando a janela duplicada...",
+  "Timer": "Temporizador",
+  "Timing": "Temporização",
+  "Toggle": "Alternador",
+  "Toggle state": "Estado alternado",
+  "Total Capacity": "Capacidade Total",
+  "Total capacity": "Capacidade total",
+  "Total capacity (J)": "Capacidade total (J)",
+  "Total capacity (kg)": "Capacidade total (kg)",
+  "True at/above threshold": "Verdadeiro quando igual ou acima do limite",
+  "True below threshold": "Verdadeiro quando abaixo do limite",
+  "True→A": "Verdadeiro→A",
+  "Try to straighten selected reroute chains and horizontally center selected nodes.": "Tenta endireitar as conexões selecionadas e centralizar horizontalmente os nós selecionados.",
+  "Unavailable": "Indisponível",
+  "Undo the previous graph edit without changing the current viewport.": "Desfaz a última alteração do circuito sem mudar a área visível.",
+  "Unit J": "Unidade: J",
+  "Unit kg": "Unidade: kg",
+  "Unsaved": "Não salvo",
+  "Usage %": "Ocupação %",
+  "Usage % (0-100)": "Ocupação % (0 a 100)",
+  "Visual grouping box for related nodes.": "Agrupa visualmente os nós relacionados.",
+  "XOR": "XOR",
+  "Yellow circle: pulse/interval input": "Círculo amarelo: entrada de pulso ou intervalo",
+  "Zoom the canvas around the pointer.": "Aproxima ou afasta a área do circuito em torno do ponteiro.",
+  "sec": "s",
+  "t": "t",
+  "🌐 English": "Português"
+};
+function ptEditorText(text) {
+    return currentLanguage === 'pt' ? (ptEditorDictionary[text] || text) : text;
+}
+function ptEditorMap(value) {
+    if (typeof value === 'string') return ptEditorDictionary[value] || value;
+    if (Array.isArray(value)) return value.map(ptEditorMap);
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, ptEditorMap(item)]));
+    return value;
+}
+uiText.pt = ptEditorMap(uiText.en);
+sidebarText.pt = ptEditorMap(sidebarText.en);
+uiText.pt.langBtnLabel = 'PT-BR';
+uiText.pt.langBtnTitle = 'Idioma: português brasileiro. Clique para mudar para inglês.';
+uiText.en.langBtnTitle = 'Language: English. Click to switch to Chinese.';
+uiText.zh.langBtnTitle = '语言：中文（点击切换为葡萄牙语）';
+
 function createNodeDOM(id, type, x, y) {
     const meta = nodeMeta[type];
     if (!meta) return null;
@@ -1760,7 +2169,7 @@ function cardBuilding(id, meta) {
         ? (b ? `${t('signalValue')} ${getBuildingSignalValue(b)}` : t('noBuildingSelected'))
         : (b ? ((b.Operational ?? b.operational) ? t('currentAvailable') : t('currentUnavailable')) : t('noBuildingSelected'));
     const locateButton = isRemotePixel && b
-        ? `<button class="building-locate-btn" type="button" onclick="locatePixelScreen(event,'${id}')">${currentLanguage === 'en' ? 'Locate in game' : '定位像素屏'}</button>`
+        ? `<button class="building-locate-btn" type="button" onclick="locatePixelScreen(event,'${id}')">${currentLanguage !== "zh" ? ptEditorText("Locate in game") : '定位像素屏'}</button>`
         : '';
     return cardTitle(meta, id) + `<div class="building-content" title="${t('selectBuilding')}"><h3>${escapeHtml(name)}</h3><p>${escapeHtml(info)}</p>${locateButton}</div>`;
 }
@@ -1772,7 +2181,7 @@ async function locatePixelScreen(event, nodeId) {
     if (!targetId) return;
     try {
         const response = await fetchWithTimeout(`/api/focus-building?id=${encodeURIComponent(editorId)}&targetId=${encodeURIComponent(targetId)}`, { method: 'POST' }, 3000);
-        setStatus(response.ok ? (currentLanguage === 'en' ? 'Located target in game' : '已在游戏中定位目标') : t('saveFailed'));
+        setStatus(response.ok ? (currentLanguage !== "zh" ? ptEditorText("Located target in game") : '已在游戏中定位目标') : t('saveFailed'));
     } catch {
         setStatus(t('saveFailed'));
     }
@@ -1785,9 +2194,9 @@ function formatPixelScreenTargetStatus(building) {
     const connected = Boolean(building?.AutomationConnected ?? building?.automationConnected);
     const controllerCount = Number(building?.RemoteControllerCount ?? building?.remoteControllerCount ?? 0);
     const location = `${worldId >= 0 ? `W${worldId} ` : ''}(${x}, ${y})`;
-    if (!connected) return `${location} · ${currentLanguage === 'en' ? 'No ribbon wire' : '未连接自动化带'}`;
-    if (controllerCount > 1) return `${location} · ${currentLanguage === 'en' ? `${controllerCount} remote controllers (conflict)` : `${controllerCount}个远程控制器（冲突）`}`;
-    return `${location} · ${currentLanguage === 'en' ? 'Ready' : '可用'}`;
+    if (!connected) return `${location} · ${currentLanguage !== "zh" ? ptEditorText("No ribbon wire") : '未连接自动化带'}`;
+    if (controllerCount > 1) return `${location} · ${currentLanguage !== "zh" ? (currentLanguage === "pt" ? `${controllerCount} controladores remotos (conflito)` : `${controllerCount} remote controllers (conflict)`) : `${controllerCount}个远程控制器（冲突）`}`;
+    return `${location} · ${currentLanguage !== "zh" ? ptEditorText("Ready") : '可用'}`;
 }
 
 function cardCondition(id, meta) {
@@ -1874,7 +2283,7 @@ function cardCycle4(id, meta) {
 }
 
 function cardSignalMonitor(id, meta) {
-    return cardTitle(meta, id) + `<div class="signal-monitor"><div class="signal-state">${t('signalRed')}</div><div class="signal-value">0</div><div class="signal-details"><span>${currentLanguage === 'en' ? 'Source' : '来源'}</span><span class="signal-source">${t('disconnected')}</span></div></div>`;
+    return cardTitle(meta, id) + `<div class="signal-monitor"><div class="signal-state">${t('signalRed')}</div><div class="signal-value">0</div><div class="signal-details"><span>${currentLanguage !== "zh" ? ptEditorText("Source") : '来源'}</span><span class="signal-source">${t('disconnected')}</span></div></div>`;
 }
 
 function cardPortRows(id, meta) {
@@ -1884,7 +2293,7 @@ function cardPortRows(id, meta) {
 
 function cardGroup(id, meta) {
     const text = nodesData[id]?.text || t('groupDefault');
-    return `<div class="node-title"><span ondblclick="editGroupTitle('${id}', this)" title="${currentLanguage === 'en' ? 'Double-click to rename' : '双击命名'}">${escapeHtml(text)}</span><span class="node-delete" onclick="deleteNode('${id}')">✕</span></div><div class="group-box"></div>`;
+    return `<div class="node-title"><span ondblclick="editGroupTitle('${id}', this)" title="${currentLanguage !== "zh" ? ptEditorText("Double-click to rename") : '双击命名'}">${escapeHtml(text)}</span><span class="node-delete" onclick="deleteNode('${id}')">✕</span></div><div class="group-box"></div>`;
 }
 
 function cardDynamicRows(id, meta) {
@@ -1915,23 +2324,23 @@ function cardMusicSequencer(id, meta) {
     const node = nodesData[id] || {};
     const notes = Array.isArray(node.values) && node.values.length ? node.values : [1, 3, 5, 0];
     const durations = Array.isArray(node.durations) ? node.durations : notes.map(() => 1);
-    const restName = currentLanguage === 'en' ? 'Rest' : '休止';
+    const restName = currentLanguage !== "zh" ? ptEditorText("Rest") : '休止';
     const names = [restName, 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-    const rows = notes.map((note, index) => `<div class="music-step"><select onchange="setMusicNote('${id}',${index},this.value)">${names.map((name,value)=>`<option value="${value}" ${Number(note)===value?'selected':''}>${name}</option>`).join('')}</select><input type="number" min="0.125" step="0.125" value="${Number(durations[index] || 1)}" onchange="setMusicDuration('${id}',${index},this.value)" title="${currentLanguage === 'en' ? 'Beats' : '拍数'}"><button onclick="removeMusicStep('${id}',${index})">×</button></div>`).join('');
+    const rows = notes.map((note, index) => `<div class="music-step"><select onchange="setMusicNote('${id}',${index},this.value)">${names.map((name,value)=>`<option value="${value}" ${Number(note)===value?'selected':''}>${name}</option>`).join('')}</select><input type="number" min="0.125" step="0.125" value="${Number(durations[index] || 1)}" onchange="setMusicDuration('${id}',${index},this.value)" title="${currentLanguage !== "zh" ? ptEditorText("Beats") : '拍数'}"><button onclick="removeMusicStep('${id}',${index})">×</button></div>`).join('');
     const sequenceText = notes.map((note, index) => `${(Number(note) || 0) === 0 ? 'R' : names[Math.max(0, Math.min(12, Number(note) || 0))]}:${Number(durations[index] || 1)}`).join(' ');
     const view = node._musicView || (notes.length > 12 ? 'compact' : 'rows');
     const maxRows = 15;
     const rowLimited = view === 'rows' && notes.length > maxRows;
     let body = '';
     if (view === 'bulk') {
-        body = `<textarea class="music-bulk-editor" data-music-bulk="${id}" spellcheck="false">${escapeHtml(sequenceText)}</textarea><div class="music-bulk-help">${currentLanguage === 'en' ? 'Format: E:2 D:3 C#:4 R:1 (note:beats)' : '格式：E:2 D:3 C#:4 R:1（音符:拍数）'}</div><div class="music-bulk-actions"><button onclick="applyMusicBulk('${id}')">${currentLanguage === 'en' ? 'Apply all' : '应用全部'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage === 'en' ? 'Cancel' : '取消'}</button></div>`;
+        body = `<textarea class="music-bulk-editor" data-music-bulk="${id}" spellcheck="false">${escapeHtml(sequenceText)}</textarea><div class="music-bulk-help">${currentLanguage !== "zh" ? ptEditorText("Format: E:2 D:3 C#:4 R:1 (note:beats)") : '格式：E:2 D:3 C#:4 R:1（音符:拍数）'}</div><div class="music-bulk-actions"><button onclick="applyMusicBulk('${id}')">${currentLanguage !== "zh" ? ptEditorText("Apply all") : '应用全部'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage !== "zh" ? ptEditorText("Cancel") : '取消'}</button></div>`;
     } else if (view === 'compact') {
         const preview = sequenceText.length > 180 ? `${sequenceText.slice(0, 180)}…` : sequenceText;
-        body = `<div class="music-summary"><b>${currentLanguage === 'en' ? `${notes.length} steps` : `共 ${notes.length} 步`}</b><br>${escapeHtml(preview)}</div><div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage === 'en' ? 'Bulk edit' : '批量编辑'}</button><button onclick="setMusicView('${id}','rows')">${currentLanguage === 'en' ? 'Edit rows' : '逐行微调'}</button></div>`;
+        body = `<div class="music-summary"><b>${currentLanguage !== "zh" ? (currentLanguage === "pt" ? `${notes.length} etapas` : `${notes.length} steps`) : `共 ${notes.length} 步`}</b><br>${escapeHtml(preview)}</div><div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage !== "zh" ? ptEditorText("Bulk edit") : '批量编辑'}</button><button onclick="setMusicView('${id}','rows')">${currentLanguage !== "zh" ? ptEditorText("Edit rows") : '逐行微调'}</button></div>`;
     } else {
-        body = `<div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage === 'en' ? 'Bulk edit' : '批量编辑'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage === 'en' ? 'Collapse' : '收起列表'}</button></div><button class="music-add-btn" onclick="addMusicStep('${id}')">＋ ${currentLanguage === 'en' ? 'Add note' : '添加音符'}</button>${rows}`;
+        body = `<div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage !== "zh" ? ptEditorText("Bulk edit") : '批量编辑'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage !== "zh" ? ptEditorText("Collapse") : '收起列表'}</button></div><button class="music-add-btn" onclick="addMusicStep('${id}')">＋ ${currentLanguage !== "zh" ? ptEditorText("Add note") : '添加音符'}</button>${rows}`;
     }
-    return cardTitle(meta, id) + `<div class="music-sequencer"><div class="music-controls"><label class="music-field"><span>BPM</span><input class="num-input" data-field="value" value="${Number(node.value || 120)}"></label><label class="music-field"><span>${currentLanguage === 'en' ? 'GAP' : '间隔'}</span><input class="num-input" data-field="gapSeconds" value="${Number(node.gapSeconds ?? 0.2)}" step="any"></label><label class="music-loop-toggle"><input type="checkbox" ${node.loop !== false?'checked':''} onchange="setMusicLoop('${id}',this.checked)"><span class="music-toggle-track"><span class="music-toggle-knob"></span></span><span>${currentLanguage === 'en' ? 'LOOP' : '循环'}</span></label></div>${view === 'rows' ? `<div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage === 'en' ? 'Bulk edit' : '批量编辑'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage === 'en' ? 'Collapse' : '收起列表'}</button></div><button class="music-add-btn" onclick="addMusicStep('${id}')">＋ ${currentLanguage === 'en' ? 'Add note' : '添加音符'}</button><div class="music-rows-scroll" style="${notes.length > maxRows ? 'max-height:470px' : ''}">${rows}</div>` : body}</div>`;
+    return cardTitle(meta, id) + `<div class="music-sequencer"><div class="music-controls"><label class="music-field"><span>BPM</span><input class="num-input" data-field="value" value="${Number(node.value || 120)}"></label><label class="music-field"><span>${currentLanguage !== "zh" ? ptEditorText("GAP") : '间隔'}</span><input class="num-input" data-field="gapSeconds" value="${Number(node.gapSeconds ?? 0.2)}" step="any"></label><label class="music-loop-toggle"><input type="checkbox" ${node.loop !== false?'checked':''} onchange="setMusicLoop('${id}',this.checked)"><span class="music-toggle-track"><span class="music-toggle-knob"></span></span><span>${currentLanguage !== "zh" ? ptEditorText("LOOP") : '循环'}</span></label></div>${view === 'rows' ? `<div class="music-mode-row"><button onclick="setMusicView('${id}','bulk')">${currentLanguage !== "zh" ? ptEditorText("Bulk edit") : '批量编辑'}</button><button onclick="setMusicView('${id}','compact')">${currentLanguage !== "zh" ? ptEditorText("Collapse") : '收起列表'}</button></div><button class="music-add-btn" onclick="addMusicStep('${id}')">＋ ${currentLanguage !== "zh" ? ptEditorText("Add note") : '添加音符'}</button><div class="music-rows-scroll" style="${notes.length > maxRows ? 'max-height:470px' : ''}">${rows}</div>` : body}</div>`;
 }
 
 function updatePixelScreen(id, value) {
@@ -2196,7 +2605,7 @@ function selectBuilding(nodeId, instanceId) {
             const locateButton = document.createElement('button');
             locateButton.type = 'button';
             locateButton.className = 'building-locate-btn';
-            locateButton.textContent = currentLanguage === 'en' ? 'Locate in game' : '定位像素屏';
+            locateButton.textContent = currentLanguage !== "zh" ? ptEditorText("Locate in game") : '定位像素屏';
             locateButton.addEventListener('click', event => locatePixelScreen(event, nodeId));
             content.appendChild(locateButton);
         }
@@ -2550,11 +2959,11 @@ window.applyMusicBulk = function(id) {
         durations.push(beats);
     });
     if (invalid.length) {
-        alert(`${currentLanguage === 'en' ? 'Invalid entries' : '无法识别的条目'}: ${invalid.slice(0, 12).join(', ')}`);
+        alert(`${currentLanguage !== "zh" ? ptEditorText("Invalid entries") : '无法识别的条目'}: ${invalid.slice(0, 12).join(', ')}`);
         return;
     }
     if (!values.length) {
-        alert(currentLanguage === 'en' ? 'Enter at least one note.' : '请至少输入一个音符。');
+        alert(currentLanguage !== "zh" ? ptEditorText("Enter at least one note.") : '请至少输入一个音符。');
         return;
     }
     node.values = values;
@@ -2975,9 +3384,9 @@ const BACKGROUND_SIGNAL_REFRESH_MS = 500;
 const BACKGROUND_PREVIEW_REFRESH_MS = 1000;
 const BACKGROUND_FULL_STATE_REFRESH_MS = 2000;
 const SNAP_DISTANCE = 34;
-const LANG_STORAGE_KEY = 'storage-network-logic-diy-language';
+const LANG_STORAGE_KEY = "storage-network-logic-diy-language";
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'storage-network-logic-diy-sidebar-collapsed';
-let currentLanguage = localStorage.getItem(LANG_STORAGE_KEY) || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+let currentLanguage = localStorage.getItem(LANG_STORAGE_KEY) || (/^pt/i.test(navigator.language || "") ? "pt" : /^zh/i.test(navigator.language || "") ? "zh" : "en");
 let sidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === '1';
 let duplicatePageClosing = false;
 let gameOutputSignal = 0;
@@ -2995,7 +3404,7 @@ function closeDuplicateEditorPage() {
     if (message) {
         message.textContent = currentLanguage === 'zh'
             ? '这个建筑的逻辑编辑器已经打开，正在关闭重复窗口...'
-            : 'This building editor is already open. Closing duplicate window...';
+            : ptEditorText("This building editor is already open. Closing duplicate window...");
     }
     setTimeout(() => window.close(), 80);
 }
@@ -3107,14 +3516,14 @@ function applyNodeTranslations() {
         const text = getNodeText(type);
         nodeMeta[type].title = text[0] || type;
     });
-    const labels = currentLanguage === 'en'
+    const labels = currentLanguage !== "zh"
         ? {
-            'logic-gt': 'Condition true', 'logic-lt': 'Condition true', 'logic-eq': 'Condition true', 'logic-range': 'In range',
-            'math-add': 'Numeric op', 'math-subtract': 'Numeric op', 'math-multiply': 'Numeric op', 'math-divide': 'Numeric op', 'math-mod': 'Remainder', 'math-clamp': 'Clamp range', 'math-negate': 'Numeric op', 'math-min': 'Numeric op', 'math-max': 'Numeric op',
-            'bool-and': 'All true', 'bool-nand': 'Invert AND', 'bool-or': 'Any true', 'bool-nor': 'Invert OR', 'bool-xor': 'Different', 'bool-not': 'Invert signal', 'bool-selector': 'Choose value', 'bool-true': 'Constant signal', 'bool-false': 'Constant signal',
-            latch: 'SR Latch', counter: 'Pulse count', 'edge-pulse': 'Rising edge', random: 'Chance', hysteresis: 'Hysteresis', toggle: 'Toggle', 'pulse-shaper': 'Min pulse', 'map-range': 'Map range', 'inventory-percent': 'Usage %', 'inventory-stored': 'Stored', 'inventory-remaining': 'Remaining', 'inventory-capacity': 'Total capacity',
-            'power-percent': 'Power %', 'power-stored': 'Stored power', 'power-remaining': 'Remaining', 'power-capacity': 'Battery capacity',
-            sequence: 'Step sequencer', split4: 'Bit splitter', select: 'Select'
+            'logic-gt': ptEditorText("Condition true"), 'logic-lt': ptEditorText("Condition true"), 'logic-eq': ptEditorText("Condition true"), 'logic-range': ptEditorText("In range"),
+            'math-add': ptEditorText("Numeric op"), 'math-subtract': ptEditorText("Numeric op"), 'math-multiply': ptEditorText("Numeric op"), 'math-divide': ptEditorText("Numeric op"), 'math-mod': ptEditorText("Remainder"), 'math-clamp': ptEditorText("Clamp range"), 'math-negate': ptEditorText("Numeric op"), 'math-min': ptEditorText("Numeric op"), 'math-max': ptEditorText("Numeric op"),
+            'bool-and': ptEditorText("All true"), 'bool-nand': ptEditorText("Invert AND"), 'bool-or': ptEditorText("Any true"), 'bool-nor': ptEditorText("Invert OR"), 'bool-xor': ptEditorText("Different"), 'bool-not': ptEditorText("Invert signal"), 'bool-selector': ptEditorText("Choose value"), 'bool-true': ptEditorText("Constant signal"), 'bool-false': ptEditorText("Constant signal"),
+            latch: ptEditorText("SR Latch"), counter: ptEditorText("Pulse count"), 'edge-pulse': ptEditorText("Rising edge"), random: ptEditorText("Chance"), hysteresis: ptEditorText("Hysteresis"), toggle: ptEditorText("Toggle"), 'pulse-shaper': ptEditorText("Min pulse"), 'map-range': ptEditorText("Map range"), 'inventory-percent': ptEditorText("Usage %"), 'inventory-stored': ptEditorText("Stored"), 'inventory-remaining': ptEditorText("Remaining"), 'inventory-capacity': ptEditorText("Total capacity"),
+            'power-percent': ptEditorText("Power %"), 'power-stored': ptEditorText("Stored power"), 'power-remaining': ptEditorText("Remaining"), 'power-capacity': ptEditorText("Battery capacity"),
+            sequence: ptEditorText("Step sequencer"), split4: ptEditorText("Bit splitter"), select: ptEditorText("Select")
         }
         : {
             'logic-gt': '条件成立', 'logic-lt': '条件成立', 'logic-eq': '条件成立', 'logic-range': '范围内',
@@ -3128,56 +3537,56 @@ function applyNodeTranslations() {
     Object.entries(labels).forEach(([type, label]) => {
         if (nodeMeta[type]) nodeMeta[type].label = label;
     });
-    if (nodeMeta.output) nodeMeta.output.title = currentLanguage === 'en' ? 'Output' : '输出模块';
+    if (nodeMeta.output) nodeMeta.output.title = currentLanguage !== "zh" ? ptEditorText("Output") : '输出模块';
     if (nodeMeta.select?.card) {
-        nodeMeta.select.card.rowLabel = currentLanguage === 'en' ? 'In ' : '输入';
-        nodeMeta.select.card.addLabel = pc => (currentLanguage === 'en' ? `+ Add (${pc})` : `+ 添加 (${pc})`);
+        nodeMeta.select.card.rowLabel = currentLanguage !== "zh" ? ptEditorText("In ") : '输入';
+        nodeMeta.select.card.addLabel = pc => (currentLanguage !== "zh" ? (currentLanguage === "pt" ? `+ Adicionar (${pc})` : `+ Add (${pc})`) : `+ 添加 (${pc})`);
     }
 
     // Port label translations (inputLabels / outputLabels)
     const portLabelEn = {
-        material:        { out: ['Current material amount (kg)'] },
-        constant:        { out: ['Constant value'] },
-        'test-signal':   { in:  ['Signal under test'] },
-        timer:           { out: ['Pulse signal'] },
-        cycle4:          { out: ['Port0 (1)', 'Port1 (2)', 'Port2 (4)', 'Port3 (8)'] },
-        'logic-range':   { in:  ['Test value', 'Min', 'Max'], out: ['1 when in range'] },
-        'material-low':  { out: ['1 when below threshold'] },
-        'material-high': { out: ['1 when at/above threshold'] },
-        'math-clamp':    { in:  ['Input', 'Min', 'Max'], out: ['Clamped result'] },
-        'bool-selector': { in:  ['Condition', 'True→A', 'False→B'] },
-        delay:           { in:  ['Input signal'], out: ['Delayed output'] },
-        'number-changed':{ in:  ['Test value'], out: ['Increase pulse', 'Decrease pulse', 'Change pulse'] },
-        latch:           { in:  ['Set', 'Reset'], out: ['Latched output'] },
-        counter:         { in:  ['Pulse', 'Reset'], out: ['Count value'] },
-        random:          { out: ['Probability output'] },
-        'edge-pulse':    { in:  ['Input signal'], out: ['Rising edge pulse'] },
-        hysteresis:      { in:  ['Test signal'], out: ['Hysteresis output'] },
-        toggle:          { in:  ['Pulse input'], out: ['Toggle state'] },
-        'pulse-shaper':  { in:  ['Input signal'], out: ['Shaped output'] },
-        'map-range':     { in:  ['Input value'], out: ['Mapped result'] },
-        'material-change':{ out: ['Change pulse'] },
-        'inventory-percent':   { out: ['Usage % (0-100)'] },
-        'inventory-stored':    { out: ['Stored capacity (kg)'] },
-        'inventory-remaining': { out: ['Remaining capacity (kg)'] },
-        'inventory-capacity':  { out: ['Total capacity (kg)'] },
-        'power-percent':       { out: ['Power % (0-100)'] },
-        'power-stored':        { out: ['Stored power (J)'] },
-        'power-remaining':     { out: ['Remaining capacity (J)'] },
-        'power-capacity':      { out: ['Total capacity (J)'] },
-        output:          { in:  ['Port0 (val 1)', 'Port1 (val 2)', 'Port2 (val 4)', 'Port3 (val 8)'] },
-        sequence:        { in:  ['Advance', 'Reset'], out: ['Signal value (0-15)', 'Current step'] },
-        split4:          { in:  ['Composite signal (0-15)'] },
-        merge4:          { in:  ['Port0 (1)', 'Port1 (2)', 'Port2 (4)', 'Port3 (8)'], out: ['Composite signal (0-15)'] },
-        select:          { in:  ['Select (Sel)', 'In 0', 'In 1', 'In 2', 'In 3', 'In 4', 'In 5', 'In 6', 'In 7', 'In 8', 'In 9', 'In 10', 'In 11'], out: ['Selected input value'] },
-        'pixel-screen':  { in:  ['4-bit signal (0-15)'] },
-        'music-sequencer':{ in: ['Play / Pause', 'Restart'], out: ['Note value (0-12)'] },
-        'building-status':{ out: ['1=Operational, 0=Not operational'] },
-        'building-signal':{ out: ['Building output signal'] },
-        'network-signal-output':{ out: ['Storage Network signal value'] },
-        'remote-pixel-screen':{ in: ['Port0 (1)', 'Port1 (2)', 'Port2 (4)', 'Port3 (8)'] },
+        material:        { out: [ptEditorText("Current material amount (kg)")] },
+        constant:        { out: [ptEditorText("Constant value")] },
+        'test-signal':   { in:  [ptEditorText("Signal under test")] },
+        timer:           { out: [ptEditorText("Pulse signal")] },
+        cycle4:          { out: [ptEditorText("Port0 (1)"), ptEditorText("Port1 (2)"), ptEditorText("Port2 (4)"), ptEditorText("Port3 (8)")] },
+        'logic-range':   { in:  [ptEditorText("Test value"), ptEditorText("Min"), ptEditorText("Max")], out: [ptEditorText("1 when in range")] },
+        'material-low':  { out: [ptEditorText("1 when below threshold")] },
+        'material-high': { out: [ptEditorText("1 when at/above threshold")] },
+        'math-clamp':    { in:  [ptEditorText("Input"), ptEditorText("Min"), ptEditorText("Max")], out: [ptEditorText("Clamped result")] },
+        'bool-selector': { in:  [ptEditorText("Condition"), ptEditorText("True→A"), ptEditorText("False→B")] },
+        delay:           { in:  [ptEditorText("Input signal")], out: [ptEditorText("Delayed output")] },
+        'number-changed':{ in:  [ptEditorText("Test value")], out: [ptEditorText("Increase pulse"), ptEditorText("Decrease pulse"), ptEditorText("Change pulse")] },
+        latch:           { in:  [ptEditorText("Set"), ptEditorText("Reset")], out: [ptEditorText("Latched output")] },
+        counter:         { in:  [ptEditorText("Pulse"), ptEditorText("Reset")], out: [ptEditorText("Count value")] },
+        random:          { out: [ptEditorText("Probability output")] },
+        'edge-pulse':    { in:  [ptEditorText("Input signal")], out: [ptEditorText("Rising edge pulse")] },
+        hysteresis:      { in:  [ptEditorText("Test signal")], out: [ptEditorText("Hysteresis output")] },
+        toggle:          { in:  [ptEditorText("Pulse input")], out: [ptEditorText("Toggle state")] },
+        'pulse-shaper':  { in:  [ptEditorText("Input signal")], out: [ptEditorText("Shaped output")] },
+        'map-range':     { in:  [ptEditorText("Input value")], out: [ptEditorText("Mapped result")] },
+        'material-change':{ out: [ptEditorText("Change pulse")] },
+        'inventory-percent':   { out: [ptEditorText("Usage % (0-100)")] },
+        'inventory-stored':    { out: [ptEditorText("Stored capacity (kg)")] },
+        'inventory-remaining': { out: [ptEditorText("Remaining capacity (kg)")] },
+        'inventory-capacity':  { out: [ptEditorText("Total capacity (kg)")] },
+        'power-percent':       { out: [ptEditorText("Power % (0-100)")] },
+        'power-stored':        { out: [ptEditorText("Stored power (J)")] },
+        'power-remaining':     { out: [ptEditorText("Remaining capacity (J)")] },
+        'power-capacity':      { out: [ptEditorText("Total capacity (J)")] },
+        output:          { in:  [ptEditorText("Port0 (val 1)"), ptEditorText("Port1 (val 2)"), ptEditorText("Port2 (val 4)"), ptEditorText("Port3 (val 8)")] },
+        sequence:        { in:  [ptEditorText("Advance"), ptEditorText("Reset")], out: [ptEditorText("Signal value (0-15)"), ptEditorText("Current step")] },
+        split4:          { in:  [ptEditorText("Composite signal (0-15)")] },
+        merge4:          { in:  [ptEditorText("Port0 (1)"), ptEditorText("Port1 (2)"), ptEditorText("Port2 (4)"), ptEditorText("Port3 (8)")], out: [ptEditorText("Composite signal (0-15)")] },
+        select:          { in:  [ptEditorText("Select (Sel)"), ptEditorText("In 0"), ptEditorText("In 1"), ptEditorText("In 2"), ptEditorText("In 3"), ptEditorText("In 4"), ptEditorText("In 5"), ptEditorText("In 6"), ptEditorText("In 7"), ptEditorText("In 8"), ptEditorText("In 9"), ptEditorText("In 10"), ptEditorText("In 11")], out: [ptEditorText("Selected input value")] },
+        'pixel-screen':  { in:  [ptEditorText("4-bit signal (0-15)")] },
+        'music-sequencer':{ in: [ptEditorText("Play / Pause"), ptEditorText("Restart")], out: [ptEditorText("Note value (0-12)")] },
+        'building-status':{ out: [ptEditorText("1=Operational, 0=Not operational")] },
+        'building-signal':{ out: [ptEditorText("Building output signal")] },
+        'network-signal-output':{ out: [ptEditorText("Storage Network signal value")] },
+        'remote-pixel-screen':{ in: [ptEditorText("Port0 (1)"), ptEditorText("Port1 (2)"), ptEditorText("Port2 (4)"), ptEditorText("Port3 (8)")] },
     };
-    if (currentLanguage === 'en') {
+    if (currentLanguage !== "zh") {
         Object.entries(portLabelEn).forEach(([type, dirs]) => {
             if (!nodeMeta[type]) return;
             if (dirs.in) nodeMeta[type].inputLabels = dirs.in;
@@ -3194,6 +3603,13 @@ function applyNodeTranslations() {
             }
         });
     }
+
+    Object.values(nodeMeta).forEach(meta => {
+        (meta.card?.ports || []).forEach(port => {
+            const match = String(port.label || '').match(/^Porta?(\d+)$/);
+            if (match) port.label = (currentLanguage === 'pt' ? 'Porta' : 'Port') + match[1];
+        });
+    });
 }
 
 // Save original Chinese port labels before any translation runs
@@ -3444,29 +3860,29 @@ function renderNodeMenuResults(query) {
 }
 
 function getDocGroups() {
-    const shortcuts = currentLanguage === 'en' ? [
-        ['Left drag on blank canvas', 'Box-select nodes and reroute nodes. Hold Shift to add to the selection.'],
-        ['Left drag node / reroute', 'Move the selected item. Dragging one selected reroute moves all selected reroutes.'],
-        ['Port → Port drag', 'Create a link between compatible output and input pins.'],
-        ['Ctrl + drag connected port', 'Move all links attached to that port to another compatible port.'],
-        ['Double-click link', 'Insert a reroute node into the link.'],
-        ['Alt + click link', 'Delete that link.'],
-        ['Alt + click reroute', 'Delete the reroute node and its attached links.'],
-        ['Hold R + left click', 'Place a standalone reroute node at the clicked canvas position.'],
-        ['R while drawing a link', 'Insert a reroute node and continue drawing from its output pin.'],
-        ['Q', 'Try to straighten selected reroute chains and horizontally center selected nodes.'],
-        ['Shift + W', 'Align selected nodes and reroutes to the top edge.'],
-        ['Shift + A', 'Align selected nodes and reroutes to the left edge.'],
-        ['Shift + D', 'Align selected nodes and reroutes to the right edge.'],
-        ['Shift + S', 'Align selected nodes and reroutes to the bottom edge.'],
-        ['Delete / Backspace', 'Delete selected nodes, reroute nodes, and their attached links.'],
-        ['Ctrl + C / Ctrl + V', 'Copy and paste selected nodes.'],
-        ['Ctrl + Z', 'Undo the previous graph edit without changing the current viewport.'],
-        ['Ctrl + Y / Ctrl + Shift + Z', 'Redo the previously undone graph edit.'],
-        ['Mouse wheel', 'Zoom the canvas around the pointer.'],
-        ['Right drag', 'Pan the canvas.'],
-        ['Right click blank canvas', 'Open the node insertion menu.'],
-        ['Escape', 'Cancel the current temporary editor operation or close an open panel.']
+    const shortcuts = currentLanguage !== "zh" ? [
+        [ptEditorText("Left drag on blank canvas"), ptEditorText("Box-select nodes and reroute nodes. Hold Shift to add to the selection.")],
+        [ptEditorText("Left drag node / reroute"), ptEditorText("Move the selected item. Dragging one selected reroute moves all selected reroutes.")],
+        [ptEditorText("Port → Port drag"), ptEditorText("Create a link between compatible output and input pins.")],
+        [ptEditorText("Ctrl + drag connected port"), ptEditorText("Move all links attached to that port to another compatible port.")],
+        [ptEditorText("Double-click link"), ptEditorText("Insert a reroute node into the link.")],
+        [ptEditorText("Alt + click link"), ptEditorText("Delete that link.")],
+        [ptEditorText("Alt + click reroute"), ptEditorText("Delete the reroute node and its attached links.")],
+        [ptEditorText("Hold R + left click"), ptEditorText("Place a standalone reroute node at the clicked canvas position.")],
+        [ptEditorText("R while drawing a link"), ptEditorText("Insert a reroute node and continue drawing from its output pin.")],
+        ['Q', ptEditorText("Try to straighten selected reroute chains and horizontally center selected nodes.")],
+        ['Shift + W', ptEditorText("Align selected nodes and reroutes to the top edge.")],
+        ['Shift + A', ptEditorText("Align selected nodes and reroutes to the left edge.")],
+        ['Shift + D', ptEditorText("Align selected nodes and reroutes to the right edge.")],
+        ['Shift + S', ptEditorText("Align selected nodes and reroutes to the bottom edge.")],
+        ['Delete / Backspace', ptEditorText("Delete selected nodes, reroute nodes, and their attached links.")],
+        ['Ctrl + C / Ctrl + V', ptEditorText("Copy and paste selected nodes.")],
+        ['Ctrl + Z', ptEditorText("Undo the previous graph edit without changing the current viewport.")],
+        ['Ctrl + Y / Ctrl + Shift + Z', ptEditorText("Redo the previously undone graph edit.")],
+        [ptEditorText("Mouse wheel"), ptEditorText("Zoom the canvas around the pointer.")],
+        [ptEditorText("Right drag"), ptEditorText("Pan the canvas.")],
+        [ptEditorText("Right click blank canvas"), ptEditorText("Open the node insertion menu.")],
+        ['Escape', ptEditorText("Cancel the current temporary editor operation or close an open panel.")]
     ] : [
         ['空白处按住左键拖动', '框选节点和重路由点；按住 Shift 可追加选择。'],
         ['拖动节点 / 重路由点', '移动所选对象；拖动一个已选重路由点会移动全部已选重路由点。'],
@@ -3491,11 +3907,11 @@ function getDocGroups() {
         ['空白处单击右键', '打开节点插入菜单。'],
         ['Escape', '取消当前临时操作或关闭已打开的面板。']
     ];
-    return [{ title: currentLanguage === 'en' ? 'Shortcuts & Canvas' : '快捷键与画布操作', shortcuts }, ...sidebarGroups.map(group => ({
+    return [{ title: currentLanguage !== "zh" ? ptEditorText("Shortcuts & Canvas") : '快捷键与画布操作', shortcuts }, ...sidebarGroups.map(group => ({
         title: sidebarText[currentLanguage][group.key] || sidebarText.zh[group.key] || group.key,
         items: group.types.map(type => {
             const text = getNodeText(type);
-            return [type, text[1] || '', currentLanguage === 'en' ? 'Connect this node with ports in the graph.' : '把这个节点接入图中的端点。'];
+            return [type, text[1] || '', currentLanguage !== "zh" ? ptEditorText("Connect this node with ports in the graph.") : '把这个节点接入图中的端点。'];
         })
     }))];
 }
@@ -3720,7 +4136,7 @@ function renderDocsPage(activeIndex) {
 function createDocsCard(type) {
     const meta = nodeMeta[type] || {};
     const text = getNodeText(type);
-    const doc = { description: text[1] || '', example: currentLanguage === 'en' ? 'Connect this node with ports in the graph.' : '把这个节点接入图中的端点。' };
+    const doc = { description: text[1] || '', example: currentLanguage !== "zh" ? ptEditorText("Connect this node with ports in the graph.") : '把这个节点接入图中的端点。' };
     const card = document.createElement('div');
     card.className = 'docs-card';
     card.innerHTML = `
@@ -3765,7 +4181,7 @@ function scheduleAutoSave() {
 }
 
 function localizePage(refreshNodes) {
-    currentLanguage = currentLanguage === 'en' ? 'en' : 'zh';
+    currentLanguage = ["pt", "en", "zh"].includes(currentLanguage) ? currentLanguage : "en";
     localStorage.setItem(LANG_STORAGE_KEY, currentLanguage);
     hideNodeMenu();
     applyNodeTranslations();
@@ -5931,7 +6347,7 @@ themeBtn.addEventListener('click', () => applyTheme(!document.body.classList.con
 applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === 'dark');
 
 langBtn.addEventListener('click', () => {
-    currentLanguage = currentLanguage === 'zh' ? 'en' : 'zh';
+    currentLanguage = ({pt:"en", en:"zh", zh:"pt"})[currentLanguage] || "pt";
     localizePage(true);
 });
 

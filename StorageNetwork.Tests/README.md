@@ -69,3 +69,15 @@ independent reports per version to check the relative performance targets.
 `VerifyLogicMaterialSerialization.ps1` verifies the actual compiled mod against a
 JSON fixture exported from the pre-optimization DLL; do not regenerate the fixture
 merely to hide a serialization mismatch.
+
+Additional Brazilian Portuguese localization checks require Node.js and Python 3,
+with no third-party packages:
+
+```powershell
+node StorageNetwork.Tests/VerifyEditorLocalization.cjs
+python StorageNetwork.Tests/VerifyPortugueseLocalization.py
+```
+
+These validate Portuguese rendering, English/Chinese switching, language preferences,
+graph bindings, catalog coverage and placeholders. The catalogs also include six
+forward-compatible entries for the separately proposed material server capacity options.
