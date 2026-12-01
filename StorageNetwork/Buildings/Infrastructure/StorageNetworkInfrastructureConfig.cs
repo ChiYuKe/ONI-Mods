@@ -92,6 +92,10 @@ namespace StorageNetwork.Buildings
 
                 Storage storage = go.AddOrGet<Storage>();
                 storage.capacityKg = spec.CapacityKg * Config.Instance.ServerCapacityMultiplier;
+                if (StorageNetworkMaterialServerCapacity.GetDefault(spec.Id) > 0f)
+                {
+                    go.AddOrGet<StorageNetworkMaterialServerCapacityInitializer>();
+                }
                 storage.showInUI = !StoresPower && !StoresParticles;
                 storage.allowItemRemoval = AllowManualRemoval;
                 storage.showDescriptor = !StoresPower && !StoresParticles;
@@ -447,6 +451,8 @@ namespace StorageNetwork.Buildings
 
     public sealed class StorageNetworkStorageBuildingSpec
     {
+        private float capacityKg;
+
         public string Id { get; set; }
         public int Width { get; set; }
         public int Height { get; set; }
@@ -455,7 +461,21 @@ namespace StorageNetwork.Buildings
         public float[] ConstructionMass { get; set; }
         public string[] ConstructionMaterials { get; set; }
         public float MeltingPoint { get; set; }
-        public float CapacityKg { get; set; }
+        public float CapacityKg
+        {
+            get
+            {
+                if (StorageNetworkMaterialServerCapacity.GetDefault(Id) <= 0f)
+                {
+                    return capacityKg;
+                }
+                Config config = Config.Instance;
+                return StorageNetworkMaterialServerCapacity.Resolve(
+                    Id, capacityKg, config.SmallMaterialServerCapacityKg,
+                    config.MediumMaterialServerCapacityKg, config.LargeMaterialServerCapacityKg);
+            }
+            set => capacityKg = value;
+        }
         public float PowerWatts { get; set; }
         public float SelfHeatKilowatts { get; set; }
         public float PowerStorageJoulesLostPerSecond { get; set; }

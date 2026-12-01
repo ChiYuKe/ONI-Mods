@@ -14,6 +14,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        MaterialServerCapacityChecks.Verify(Check);
         AlgorithmOptimizationChecks.Verify(Check);
         MainThreadOptimizationChecks.Verify(Check);
         ContentIndexRuntimeChecks.Verify(Check);
