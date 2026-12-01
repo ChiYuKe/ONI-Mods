@@ -6,6 +6,8 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\StorageNetwork\UI\WebEditor\StorageNetworkBrowserLaunch.cs" Link="StorageNetworkBrowserLaunch.cs" />
+    <Compile Include="..\StorageNetwork\Buildings\Infrastructure\StorageNetworkMaterialServerCapacity.cs" Link="StorageNetworkMaterialServerCapacity.cs" />
     <Compile Include="..\StorageNetwork\Services\Inventory\StorageNetworkOrderedCandidateIndex.cs" Link="StorageNetworkOrderedCandidateIndex.cs" />
     <Compile Include="..\StorageNetwork\UI\Panel\CategorySummary\StorageNetworkIncrementalTotals.cs" Link="StorageNetworkIncrementalTotals.cs" />
     <Compile Include="..\StorageNetwork\UI\Common\StorageNetworkStableDisplayOrder.cs" Link="StorageNetworkStableDisplayOrder.cs" />

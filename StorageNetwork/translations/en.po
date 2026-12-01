@@ -4143,3 +4143,27 @@ msgstr "Connect buildings"
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_REFRESH_DIAGNOSIS"
 msgid "刷新状态"
 msgstr "Refresh"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_SMALL_MATERIAL_SERVER_CAPACITY"
+msgid "小型材料服务器容量 kg"
+msgstr "Small material server capacity kg"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_SMALL_MATERIAL_SERVER_CAPACITY_DESC"
+msgid "小型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。"
+msgstr "Base capacity of small solid, liquid and gas servers in kg. The server capacity multiplier also applies. Reload to update existing buildings."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY"
+msgid "中型材料服务器容量 kg"
+msgstr "Medium material server capacity kg"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY_DESC"
+msgid "中型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。"
+msgstr "Base capacity of medium solid, liquid and gas servers in kg. The server capacity multiplier also applies. Reload to update existing buildings."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_LARGE_MATERIAL_SERVER_CAPACITY"
+msgid "大型材料服务器容量 kg"
+msgstr "Large material server capacity kg"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_LARGE_MATERIAL_SERVER_CAPACITY_DESC"
+msgid "大型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。"
+msgstr "Base capacity of large solid, liquid and gas servers in kg. The server capacity multiplier also applies. Reload to update existing buildings."
