@@ -14,7 +14,6 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        MaterialServerCapacityChecks.Verify(Check);
         AlgorithmOptimizationChecks.Verify(Check);
         MainThreadOptimizationChecks.Verify(Check);
         ContentIndexRuntimeChecks.Verify(Check);
@@ -34,6 +33,7 @@ internal static class Program
         TradingRefreshCacheChecks.Verify(Check);
         TradingGroupChatChecks.Verify(Check);
         TradingWeeklyReportChecks.Verify(Check);
+        MaterialServerCapacityChecks.Verify(Check);
         StorageCategoryRuntimeChecks.Verify(Check);
         VerifyDebounceCoalescesRequests();
         VerifyDebounceCancellation();
