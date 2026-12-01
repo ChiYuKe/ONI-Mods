@@ -4,6 +4,8 @@ using StorageNetwork.UI.WebEditor;
 
 internal static class EditorBrowserIsolationChecks
 {
+    private const string OniSteamAppId = "457140";
+
     public static void Verify(Action<bool, string> check)
     {
         const string parentKey = "SteamStorageNetworkIsolationTest";
@@ -17,7 +19,7 @@ internal static class EditorBrowserIsolationChecks
             };
             foreach (string key in new[] { "SteamAppId", "SteamGameId", "SteamClientLaunch", "SteamOverlayGameId", "sTeAmCustom" })
             {
-                info.EnvironmentVariables[key] = "457140";
+                info.EnvironmentVariables[key] = OniSteamAppId;
             }
             info.EnvironmentVariables["STORAGE_NETWORK_TEST"] = "preserved";
             string arguments = info.Arguments;
