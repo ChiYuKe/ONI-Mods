@@ -330,8 +330,7 @@ namespace StorageNetwork.UI
                 return;
             }
 
-            Close();
-            FocusStorage(storage);
+            FocusStorage(storage, 500f);
         }
 
         private void CreateInfoRow(string title, string details, Transform parent = null)
