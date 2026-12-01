@@ -672,6 +672,7 @@ namespace StorageNetwork.UI.WebEditor
                     Arguments = $"--app=\"{url}\" --new-window",
                     UseShellExecute = false
                 };
+                StorageNetworkBrowserLaunch.Prepare(startInfo);
                 System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo);
                 if (process != null)
                 {
