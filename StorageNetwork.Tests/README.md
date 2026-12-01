@@ -20,6 +20,18 @@ It also checks the profiling report pipeline and logic-material/trading JSON
 serialization against the actual compiled mod. The gate stops at its first failed
 stage; later API/Harmony checks must be run separately if the static scan fails.
 
+Additional localization checks require Node.js and Python 3, with no third-party packages:
+
+```powershell
+node StorageNetwork.Tests/VerifyEditorLocalization.cjs
+python StorageNetwork.Tests/VerifyPortugueseLocalization.py
+```
+
+These validate Portuguese editor rendering, English/Chinese switching, saved
+language preferences, browser locale detection, graph bindings, catalog coverage
+and formatting placeholders. The deterministic harness also links the production
+browser environment isolation and material server capacity policy.
+
 `PublicApiBaseline.txt` is intentionally exact. Do not regenerate it to make a
 failure disappear: review any public addition, removal, optional default, or type
 change as an API compatibility decision first.
