@@ -14,6 +14,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        EditorBrowserIsolationChecks.Verify(Check);
         AlgorithmOptimizationChecks.Verify(Check);
         MainThreadOptimizationChecks.Verify(Check);
         ContentIndexRuntimeChecks.Verify(Check);
