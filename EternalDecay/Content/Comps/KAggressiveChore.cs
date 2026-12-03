@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EternalDecay.Content.Patches;
+using EternalDecay.Content.Utils;
 using UnityEngine;
 
 namespace EternalDecay.Content.Comps
@@ -81,17 +82,15 @@ namespace EternalDecay.Content.Comps
                 // 如果没找到，寻找最近可触碰墙面的位置
                 if (breakable == null)
                 {
-                    int cell = GameUtil.FloodFillFind<object>(
-                        (int c, object arg) => !Grid.Solid[c] && navigator.CanReach(c) &&
+                    int cell = CellSearch.FindReachableCell(
+                        Grid.PosToCell(navigator.gameObject),
+                        128,
+                        c => !Grid.Solid[c] && navigator.CanReach(c),
+                        c => !Grid.Solid[c] && navigator.CanReach(c) &&
                         ((Grid.IsValidCell(Grid.CellLeft(c)) && Grid.Solid[Grid.CellLeft(c)]) ||
                         (Grid.IsValidCell(Grid.CellRight(c)) && Grid.Solid[Grid.CellRight(c)]) ||
                         (Grid.IsValidCell(Grid.OffsetCell(c, 1, 1)) && Grid.Solid[Grid.OffsetCell(c, 1, 1)]) ||
-                        (Grid.IsValidCell(Grid.OffsetCell(c, -1, 1)) && Grid.Solid[Grid.OffsetCell(c, -1, 1)])),
-                        null,
-                        Grid.PosToCell(navigator.gameObject),
-                        128,
-                        true,
-                        true);
+                        (Grid.IsValidCell(Grid.OffsetCell(c, -1, 1)) && Grid.Solid[Grid.OffsetCell(c, -1, 1)])));
                     base.sm.moveToWallTarget.Set(cell, base.smi, false);
                     this.GoTo(base.sm.move_notarget);
                     return;

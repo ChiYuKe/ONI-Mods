@@ -319,7 +319,7 @@ namespace DebuffRoulette
                     // GameUtil.KInstantiate(Assets.GetPrefab(EffectConfigs.PlantDeathId), pickupable.gameObject.transform.GetPosition(), Grid.SceneLayer.FXFront, null, 0).SetActive(true);
 
                    // AudioUtil.PlaySound(ModAssets.Sounds.SPLAT, ModAssets.GetSFXVolume() * 0.5f, 1f);
-                    AudioUtil.PlaySound(ModAssets.Sounds.DOORBELL, CameraController.Instance.GetVerticallyScaledPosition(pickupable.gameObject.transform.GetPosition()), 1f);
+                    // This debug scan stays silent; the former ModAssets wrapper is not part of this mod.
                    
                     Console.WriteLine("[KDEBUG] 找到的对象: " + pickupable.name);
                 }

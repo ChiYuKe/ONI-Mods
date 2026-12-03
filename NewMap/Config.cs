@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using ModConfig;
+using StorageNetwork.ModConfig;
 using Newtonsoft.Json;
 
 namespace NewMap

@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MinionAge;
+using MinionAge.Core;
 using TUNING;
 using UnityEngine;
 using static STRINGS.UI.UISIDESCREENS.AUTOPLUMBERSIDESCREEN.BUTTONS;
@@ -103,7 +105,7 @@ namespace DebuffRoulette
                 if (currentAgeInSeconds >= AgeThreshold)
                 {
                     HandleDeath(minion);
-                    Ownable.objectTimeRecords.RemoveAll(record => record.GameObject == minion);
+                    MinionAge.Core.Ownable.objectTimeRecords.RemoveAll(record => record.GameObject == minion);
                     CameraController.Instance.CameraGoTo(minion.transform.position, 1f, false);
                 }
                 // 衰老
@@ -111,7 +113,7 @@ namespace DebuffRoulette
                 {
                     // 切换为疲倦 (Uncomfortable)Tired
                     KModMiscellaneous.SetExpression(minion, Db.Get().Expressions.Tired);
-                    KModDeBuff.ApplyDebuff(minion);
+                    KModDeBuff.ApplyDebuff(minion, "shuailao");
                 }
             }
         }
@@ -322,7 +324,7 @@ namespace DebuffRoulette
         {
             var oldName = oldMinion.GetComponent<KSelectable>().GetName();
             var newNameable = newMinion.AddOrGet<UserNameable>();
-            newNameable.SetName(oldName + STRINGS.MISC.NEWMINIONNAME.NAME);
+            newNameable.SetName(oldName + MinionAge.STRINGS.MISC.NEWMINIONNAME.NAME);
         }
 
         // 执行定时任务

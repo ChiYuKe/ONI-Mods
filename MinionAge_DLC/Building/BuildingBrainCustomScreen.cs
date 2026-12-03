@@ -1,4 +1,5 @@
-﻿using PeterHan.PLib.UI;
+﻿extern alias MinionAgeCore;
+using PeterHan.PLib.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,7 +27,7 @@ namespace DebuffRoulette
 
         public override bool IsValidForTarget(GameObject target)
         {
-            return target.GetComponent<MinionBrainCounter>() != null;
+            return target.GetComponent<MinionAgeCore::MinionAge.MinionBrainCounter>() != null;
         }
 
 

@@ -54,7 +54,7 @@ namespace MinionAge_DLC
             int centerCell = Grid.PosToCell(minion.transform.GetPosition());
 
             // 获取声波范围内的所有单元格
-            HashSet<int> cellsInRange = GameUtil.CollectCellsBreadthFirst(centerCell, (int cell) => !Grid.Solid[cell], emissionRadius);
+            HashSet<int> cellsInRange = CellSearch.CollectCellsBreadthFirst(centerCell, (int cell) => !Grid.Solid[cell], emissionRadius);
 
             // 绘制声波效果
             DrawVisualEffect(centerCell, cellsInRange);

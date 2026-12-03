@@ -12,7 +12,6 @@ public class FlyingEffectForMinion : MonoBehaviour
 
     private bool isFlying = false;
     private Navigator navigator;
-    private PathProber pathProber;
 
     public void FlyTo(Vector3 targetPos, System.Action onArrive = null)
     {
@@ -29,8 +28,6 @@ public class FlyingEffectForMinion : MonoBehaviour
         }
 
         navigator = GetComponent<Navigator>();
-        pathProber = GetComponent<PathProber>();
-
         if (navigator != null)
             navigator.Pause("FlyingEffect");
 

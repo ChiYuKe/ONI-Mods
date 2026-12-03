@@ -195,10 +195,10 @@ namespace RunningOutOfTime.Content.Patches
                     list.Add(skill);
                 }
             }
-            targetPanel.SetLabel("mastered_skills_header", UI.DETAILTABS.PERSONALITY.RESUME.MASTERED_SKILLS, UI.DETAILTABS.PERSONALITY.RESUME.MASTERED_SKILLS_TOOLTIP);
+            targetPanel.SetLabel("mastered_skills_header", global::STRINGS.UI.DETAILTABS.PERSONALITY.RESUME.MASTERED_SKILLS, global::STRINGS.UI.DETAILTABS.PERSONALITY.RESUME.MASTERED_SKILLS_TOOLTIP);
             if (list.Count == 0)
             {
-                targetPanel.SetLabel("no_skills", "  • " + UI.DETAILTABS.PERSONALITY.RESUME.NO_MASTERED_SKILLS.NAME, string.Format(UI.DETAILTABS.PERSONALITY.RESUME.NO_MASTERED_SKILLS.TOOLTIP, targetEntity.name));
+                targetPanel.SetLabel("no_skills", "  • " + global::STRINGS.UI.DETAILTABS.PERSONALITY.RESUME.NO_MASTERED_SKILLS.NAME, string.Format(global::STRINGS.UI.DETAILTABS.PERSONALITY.RESUME.NO_MASTERED_SKILLS.TOOLTIP, targetEntity.name));
             }
             else
             {

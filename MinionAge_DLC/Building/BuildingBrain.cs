@@ -1,11 +1,11 @@
-﻿using System;
+﻿extern alias MinionAgeCore;
+using System;
 using System.Collections.Generic;
 using Klei.AI;
 using KSerialization;
 using STRINGS;
 using TUNING;
 using UnityEngine;
-using static DebuffRoulette.ModPatch;
 
 public class BuildingBrain : Workable
 {
@@ -56,7 +56,7 @@ public class BuildingBrain : Workable
     {
         global::Debug.Assert(this.chore == null);
         base.GetComponent<Workable>().SetWorkTime(float.PositiveInfinity);
-        this.chore = new WorkChore<Workable>(AddNewChorePatch.Accepttheinheritance, this, null, true, delegate (Chore o)
+        this.chore = new WorkChore<Workable>(MinionAgeCore::MinionAge.AddNewChorePatch.Accepttheinheritance, this, null, true, delegate (Chore o)
         {
             this.CompleteChore();
         }, null, null, true, null, false, true, Assets.GetAnim("anim_interacts_neuralvacillator_kanim"), false, true, false, PriorityScreen.PriorityClass.high, 5, false, true);

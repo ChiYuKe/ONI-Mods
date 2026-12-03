@@ -25,7 +25,7 @@ namespace DebuffRoulette
                 {
                     ModUtil.AddBuildingToPlanScreen("Base", EnergyDispersionTableConifg.ID, "Tiles");
                     Db.Get().Techs.Get("HighTempForging").unlockedItemIDs.Add(EnergyDispersionTableConifg.ID);
-                    KModStringUtils.Add_New_BuildStrings(EnergyDispersionTableConifg.ID, STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.NAME, STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.DESC, STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.EFFECT);
+                    KModStringUtils.Add_New_BuildStrings(EnergyDispersionTableConifg.ID, MinionAge.STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.NAME, MinionAge.STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.DESC, MinionAge.STRINGS.BUILDINGS.ENERGYDISPERSIONTABLECONIFG.EFFECT);
                 }
             }
         }

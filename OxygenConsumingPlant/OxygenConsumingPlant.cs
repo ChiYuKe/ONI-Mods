@@ -420,7 +420,8 @@ namespace OxygenConsumingPlant
 
                         // 根据自己温度来确定生成什么果实
                         string cropId = temperature > 273.15f + 50f ? "KModOxygenTreeFruit_R" : "KModOxygenTreeFruit_G";
-                        Crop.CropVal selectedCrop = CROPS.CROP_TYPES.Find(crop => crop.cropId == cropId);
+                        Crop.CropVal selectedCrop = CROPS.CROP_TYPES.Find(crop =>
+                            crop.products != null && crop.products.Exists(product => product.cropId == cropId));
 
                         
                         smi.master.crop.Configure(selectedCrop);
@@ -443,8 +444,9 @@ namespace OxygenConsumingPlant
 
             public bool IsSleeping(OxygenConsumingPlant.StatesInstance smi)
             {
-                CropSleepingMonitor.Instance smi2 = smi.master.GetSMI<CropSleepingMonitor.Instance>();
-                return smi2 != null && smi2.IsSleeping();
+                // CropSleepingMonitor is no longer part of the current game API, and
+                // this mod does not attach a replacement sleep monitor.
+                return false;
             }
 
             // Token: 0x06000049 RID: 73 RVA: 0x00004680 File Offset: 0x00002880

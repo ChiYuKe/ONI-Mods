@@ -1,4 +1,5 @@
-﻿using KModTool;
+﻿extern alias MinionAgeCore;
+using KModTool;
 using MinionAge;
 using System;
 using System.Collections.Generic;

@@ -1,6 +1,7 @@
-﻿using HarmonyLib;
-using KMod;
+﻿extern alias MinionAgeCore;
+using HarmonyLib;
 using MinionAge;
+using KMod;
 using Newtonsoft.Json;
 using PeterHan.PLib.Options;
 using System;

@@ -87,4 +87,10 @@
       <Private>False</Private>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MinionAge\MinionAge.csproj">
+      <Private>False</Private>
+      <Aliases>MinionAgeCore</Aliases>
+    </ProjectReference>
+  </ItemGroup>
 </Project>

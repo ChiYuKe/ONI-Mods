@@ -1,6 +1,7 @@
-﻿using Klei.AI;
-using KModTool;
+﻿extern alias MinionAgeCore;
+using Klei.AI;
 using MinionAge;
+using KModTool;
 using STRINGS;
 using System;
 using System.Collections.Generic;

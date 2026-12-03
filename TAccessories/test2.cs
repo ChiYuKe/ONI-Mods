@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Database;
 using Epic.OnlineServices.Logging;
 using EternalDecay.Content.Comps;
@@ -78,15 +79,42 @@ namespace CustomButtons
             private static void OnClickButton2() => HandleButtonClick(1, "Button 2 clicked!");
             private static void OnClickButton3() => HandleButtonClick(2, "Button 3 clicked!");
 
+            private static void ShowCursorDurationMarker()
+            {
+                const string markerTypeName = "EternalDecay.Content.Comps.AETE_CursorDurationMarker";
+                Type markerType = null;
+                Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                for (int i = 0; i < assemblies.Length && markerType == null; i++)
+                {
+                    markerType = assemblies[i].GetType(markerTypeName, false);
+                }
+
+                if (markerType == null)
+                {
+                    Debug.LogWarning("Cursor duration marker is unavailable; its optional mod is not loaded.");
+                    return;
+                }
+
+                GameObject markerObject = new GameObject("CursorDurationMarker");
+                Component marker = markerObject.AddComponent(markerType);
+                marker.transform.SetParent(GameScreenManager.Instance.ssOverlayCanvas.transform, false);
+                MethodInfo show = markerType.GetMethod("Show", new[] { typeof(float), typeof(Color) });
+                if (show == null)
+                {
+                    UnityEngine.Object.Destroy(markerObject);
+                    Debug.LogWarning("Cursor duration marker does not expose the expected Show method.");
+                    return;
+                }
+
+                show.Invoke(marker, new object[] { 100f, Color.green });
+            }
+
             private static void HandleButtonClick(int index, string logMessage)
             {
 
                 if (index == 0)
                 {
-                    GameObject markerGO = new GameObject("CursorDurationMarker");
-                    AETE_CursorDurationMarker marker = markerGO.AddComponent<AETE_CursorDurationMarker>();
-                    marker.transform.parent = GameScreenManager.Instance.ssOverlayCanvas.transform;
-                    marker.Show(100, Color.green);
+                    ShowCursorDurationMarker();
 
                 }
                 if (index == 1)

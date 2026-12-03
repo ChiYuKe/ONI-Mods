@@ -148,7 +148,7 @@ namespace KModTool
 
             // 打印 Health 组件的信息
             Debug.Log("生命状态信息:");
-            Debug.Log($"- 是否可以被使瘫痪: {(health.CanBeIncapacitated ? "是" : "否")}");
+            Debug.Log($"- 健康状态: {health.State}");
             Debug.Log($"- 当前状态: {GetHealthStateDescription(health.State)}");
             Debug.Log($"- 当前生命值: {health.hitPoints}");
             Debug.Log($"- 最大生命值: {health.maxHitPoints}");
@@ -197,7 +197,7 @@ namespace KModTool
             Debug.Log($"- 默认速度 (defaultSpeed): {navigator.defaultSpeed}");
             Debug.Log($"- 导航网格名称 (NavGridName): {navigator.NavGridName}");
             Debug.Log($"- 更新探测器 (updateProber): {navigator.updateProber}");
-            Debug.Log($"- 最大探测半径 (maxProbingRadius): {navigator.maxProbingRadius}");
+            Debug.Log($"- 最大探测半径: X={navigator.maxProbeRadiusX}, Y={navigator.maxProbeRadiusY}");
 
             // 打印 distanceTravelledByNavType 字典的内容
             Debug.Log("distanceTravelledByNavType:");

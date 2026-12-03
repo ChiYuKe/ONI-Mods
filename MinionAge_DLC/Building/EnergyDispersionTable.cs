@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using static STRINGS.MISC.STATUSITEMS;
-using MinionAge;
 using TemplateClasses;
 using KModTool;
 using static UnityEngine.GraphicsBuffer;

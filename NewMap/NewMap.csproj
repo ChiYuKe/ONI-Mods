@@ -61,6 +61,8 @@
     <None Include="mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\StorageNetwork\ModConfig\*.cs" Link="ModConfig\%(Filename)%(Extension)" />
+    <ProjectReference Include="..\StorageNetwork\StorageNetwork.csproj">
+      <Private>False</Private>
+    </ProjectReference>
   </ItemGroup>
 </Project>

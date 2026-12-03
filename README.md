@@ -74,7 +74,7 @@
 dotnet build StorageNetwork/StorageNetwork.csproj -c Release
 ```
 
-Release 输出统一保存在各项目的 `bin/Release` 下；测试项目额外包含目标框架子目录。部分 Debug 配置会直接写入游戏目录。全仓构建存在已知旧项目错误，详情见 [项目索引](./PROJECTS.md)。
+Release 输出统一保存在各项目的 `bin/Release` 下；测试项目额外包含目标框架子目录。部分 Debug 配置会直接写入游戏目录。2026-11-29 全部 37 个解决方案项目的 Release 构建通过；各项目状态与剩余警告见 [项目索引](./PROJECTS.md)。
 
 ## 💻 技术细节
 
