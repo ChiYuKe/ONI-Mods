@@ -121,18 +121,8 @@ namespace StorageNetwork.UI
             }
 
             Transform parent = GameScreenManager.Instance?.ssOverlayCanvas?.transform;
-            GameObject root = new GameObject("StorageNetworkOutputFilterPicker");
-            if (parent != null)
-            {
-                root.transform.SetParent(parent, false);
-            }
-
+            GameObject root = StorageNetworkViewport.Create("StorageNetworkOutputFilterPicker", parent);
             standaloneOutputFilterPickerRoot = root;
-            RectTransform rootRect = root.AddComponent<RectTransform>();
-            rootRect.anchorMin = Vector2.zero;
-            rootRect.anchorMax = Vector2.one;
-            rootRect.offsetMin = Vector2.zero;
-            rootRect.offsetMax = Vector2.zero;
 
             Image blocker = root.AddComponent<Image>();
             blocker.color = new Color(0f, 0f, 0f, 0.04f);

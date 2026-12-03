@@ -8,7 +8,7 @@ namespace StorageNetwork.UI
     {
         private RectTransform target;
         private RectTransform parent;
-        private Vector2 lastLocalPointerPosition;
+        private Vector2 lastScreenPointerPosition;
         private string layoutKey;
         private Action<RectTransform> onDragEnded;
 
@@ -19,16 +19,13 @@ namespace StorageNetwork.UI
             parent = targetRect != null ? targetRect.parent as RectTransform : null;
             layoutKey = key;
             onDragEnded = dragEnded;
+            parent?.GetComponent<StorageNetworkViewport>()?.TrackWindow(target);
             return this;
         }
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (parent != null)
-            {
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, eventData.position, eventData.pressEventCamera, out lastLocalPointerPosition);
-            }
-
+            lastScreenPointerPosition = eventData.position;
             eventData.Use();
         }
 
@@ -40,16 +37,17 @@ namespace StorageNetwork.UI
             }
 
             if (parent != null &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, lastScreenPointerPosition, eventData.pressEventCamera, out Vector2 previousLocalPosition) &&
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, eventData.position, eventData.pressEventCamera, out Vector2 localPointerPosition))
             {
-                target.anchoredPosition += localPointerPosition - lastLocalPointerPosition;
-                lastLocalPointerPosition = localPointerPosition;
+                target.anchoredPosition += localPointerPosition - previousLocalPosition;
             }
             else
             {
                 target.anchoredPosition += eventData.delta;
             }
 
+            lastScreenPointerPosition = eventData.position;
             ClampToScreen(target);
             eventData.Use();
         }
@@ -66,8 +64,7 @@ namespace StorageNetwork.UI
             eventData.Use();
         }
 
-        // 拖动时至少保留标题栏可见，避免窗口被拖到屏幕外找不回来。
-        public static void ClampToScreen(RectTransform rectTransform, float visibleMargin = 48f)
+        public static void ClampToScreen(RectTransform rectTransform)
         {
             if (rectTransform == null)
             {
@@ -75,26 +72,26 @@ namespace StorageNetwork.UI
             }
 
             RectTransform parentRect = rectTransform.parent as RectTransform;
-            float parentWidth = parentRect != null && parentRect.rect.width > 0f ? parentRect.rect.width : Screen.width;
-            float parentHeight = parentRect != null && parentRect.rect.height > 0f ? parentRect.rect.height : Screen.height;
+            if (parentRect == null || parentRect.rect.width <= 0f || parentRect.rect.height <= 0f)
+            {
+                return;
+            }
+
+            Rect bounds = parentRect.rect;
             Vector2 size = rectTransform.rect.size;
             Vector2 pivot = rectTransform.pivot;
-            Vector2 anchor = rectTransform.anchorMin;
-            Vector2 parentPivot = parentRect != null ? parentRect.pivot : new Vector2(0.5f, 0.5f);
-            Vector2 anchorOffset = new Vector2(
-                (anchor.x - parentPivot.x) * parentWidth,
-                (anchor.y - parentPivot.y) * parentHeight);
+            Vector2 anchorOffset = bounds.min + Vector2.Scale(bounds.size, rectTransform.anchorMin);
             Vector2 localPosition = anchorOffset + rectTransform.anchoredPosition;
 
-            float minX = -parentWidth * 0.5f - size.x * pivot.x + visibleMargin;
-            float maxX = parentWidth * 0.5f + size.x * (1f - pivot.x) - visibleMargin;
-            float minY = -parentHeight * 0.5f - size.y * pivot.y + visibleMargin;
-            float maxY = parentHeight * 0.5f + size.y * (1f - pivot.y) - visibleMargin;
+            float minX = bounds.xMin + size.x * pivot.x;
+            float maxX = bounds.xMax - size.x * (1f - pivot.x);
+            float minY = bounds.yMin + size.y * pivot.y;
+            float maxY = bounds.yMax - size.y * (1f - pivot.y);
 
-            Vector2 clampedLocalPosition = new Vector2(
-                Mathf.Clamp(localPosition.x, minX, maxX),
-                Mathf.Clamp(localPosition.y, minY, maxY));
-            rectTransform.anchoredPosition = clampedLocalPosition - anchorOffset;
+            // If a window is taller than its parent, keep its header reachable.
+            localPosition.x = minX <= maxX ? Mathf.Clamp(localPosition.x, minX, maxX) : (minX + maxX) * 0.5f;
+            localPosition.y = minY <= maxY ? Mathf.Clamp(localPosition.y, minY, maxY) : maxY;
+            rectTransform.anchoredPosition = localPosition - anchorOffset;
         }
 
         public static void SaveLayout(string key, RectTransform rectTransform)

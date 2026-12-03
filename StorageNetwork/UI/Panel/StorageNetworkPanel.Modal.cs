@@ -166,9 +166,7 @@ namespace StorageNetwork.UI
             RectTransform overlayRect = overlay.AddComponent<RectTransform>();
             Stretch(overlayRect, 0f, 0f);
 
-            // The order and detail windows are siblings of this panel on the game
-            // canvas. Sibling order inside the panel alone cannot cover them.
-            // Keep ownership here, but render and raycast the modal above that canvas.
+            // Render and raycast the modal above the game overlay canvas.
             Canvas parentCanvas = GetComponentInParent<Canvas>();
             while (parentCanvas != null && !parentCanvas.isRootCanvas && !parentCanvas.overrideSorting)
                 parentCanvas = parentCanvas.transform.parent.GetComponentInParent<Canvas>();

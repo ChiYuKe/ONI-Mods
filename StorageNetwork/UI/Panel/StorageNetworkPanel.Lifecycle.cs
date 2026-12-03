@@ -273,17 +273,7 @@ namespace StorageNetwork.UI
         private static StorageNetworkPanel Create()
         {
             Transform parent = GameScreenManager.Instance?.ssOverlayCanvas?.transform;
-            GameObject root = new GameObject("StorageNetworkPanel");
-            if (parent != null)
-            {
-                root.transform.SetParent(parent, false);
-            }
-
-            RectTransform rootRect = root.AddComponent<RectTransform>();
-            rootRect.anchorMin = Vector2.zero;
-            rootRect.anchorMax = Vector2.one;
-            rootRect.offsetMin = Vector2.zero;
-            rootRect.offsetMax = Vector2.zero;
+            GameObject root = StorageNetworkViewport.Create("StorageNetworkPanel", parent);
 
             Image blocker = root.AddComponent<Image>();
             blocker.color = new Color(0f, 0f, 0f, 0.08f);

@@ -130,10 +130,9 @@ namespace StorageNetwork.UI
                 return;
             }
 
-            Transform rootParent = transform.parent != null ? transform.parent : windowRect.parent;
             compactOrderWindow = IsCompactOrderWindow();
             inlineOrderTracking = true;
-            headerWindowRoot = CreateBox("ProductionOrderCenter", rootParent, new Color(0.18f, 0.20f, 0.21f, 0.98f));
+            headerWindowRoot = CreateBox("ProductionOrderCenter", transform, new Color(0.18f, 0.20f, 0.21f, 0.98f));
             ApplyThinBoxSprite(headerWindowRoot.GetComponent<Image>());
             RectTransform rootRect = headerWindowRoot.GetComponent<RectTransform>();
             ApplyOrderWindowRootLayout(rootRect);

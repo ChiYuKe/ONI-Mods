@@ -132,8 +132,9 @@ namespace StorageNetwork.UI
             const float bottomMargin = 24f;
             const float leftSafeArea = 18f;
 
-            float width = Mathf.Clamp(760f, 620f, Mathf.Max(620f, Screen.width - sideSafeArea - leftSafeArea));
-            float height = Mathf.Clamp(560f, 360f, Mathf.Max(360f, Screen.height - topSafeArea - bottomMargin));
+            Vector2 availableSize = ((RectTransform)panelRect.parent).rect.size;
+            float width = Mathf.Clamp(availableSize.x - sideSafeArea - leftSafeArea, 620f, 760f);
+            float height = Mathf.Clamp(availableSize.y - topSafeArea - bottomMargin, 360f, 560f);
             panelRect.anchorMin = new Vector2(0.5f, 0f);
             panelRect.anchorMax = new Vector2(0.5f, 0f);
             panelRect.pivot = new Vector2(0.5f, 0f);
@@ -149,10 +150,10 @@ namespace StorageNetwork.UI
                 return true;
             }
 
-            float minX = -Screen.width * 0.5f + leftSafeArea + width * 0.5f;
-            float maxX = Screen.width * 0.5f - sideSafeArea - width * 0.5f;
+            float minX = -availableSize.x * 0.5f + leftSafeArea + width * 0.5f;
+            float maxX = availableSize.x * 0.5f - sideSafeArea - width * 0.5f;
             float minY = bottomMargin;
-            float maxY = Mathf.Max(minY, Screen.height - topSafeArea - height);
+            float maxY = Mathf.Max(minY, availableSize.y - topSafeArea - height);
             panelRect.anchoredPosition = new Vector2(
                 Mathf.Clamp(panelRect.anchoredPosition.x, minX, maxX),
                 Mathf.Clamp(panelRect.anchoredPosition.y, minY, maxY));
