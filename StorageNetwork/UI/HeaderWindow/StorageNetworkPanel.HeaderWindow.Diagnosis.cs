@@ -55,8 +55,7 @@ namespace StorageNetwork.UI
                 AddModalButton(row.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.ORDER_LOCATE_BUILDING), 72f, () =>
                 {
                     if (fabricator == null) return;
-                    Close();
-                    FocusObject(fabricator.gameObject, 0f);
+                    FocusObject(fabricator.gameObject, 500f);
                 });
                 AddModalButton(row.transform, Get(StorageNetwork.STRINGS.UI.STORAGE_NETWORK.BUILDING_SETTINGS_TITLE), 94f, () =>
                 {
