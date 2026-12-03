@@ -52,15 +52,20 @@ namespace MiniBox.PlantConfig.Crops
 
         private static void PatchCrop(ModOptions.Settings cfg, CropPatchEntry patch)
         {
-            int index = CROPS.CROP_TYPES.FindIndex(crop => crop.cropId == patch.Id);
-            if (index < 0)
+            var crop = CROPS.CROP_TYPES.Find(entry =>
+                entry != null && entry.products.Count > 0 && entry.products[0].cropId == patch.Id);
+            if (crop == null)
                 return;
 
-            var current = CROPS.CROP_TYPES[index];
-            float duration = patch.DurationSelector(cfg);
-            int quantity = patch.QuantitySelector?.Invoke(cfg) ?? current.numProduced;
-
-            CROPS.CROP_TYPES[index] = new Crop.CropVal(patch.Id, duration, quantity, true);
+            // Plant configs hold references to these harvest definitions.
+            crop.cropDuration = patch.DurationSelector(cfg);
+            crop.renewable = true;
+            if (patch.QuantitySelector != null)
+            {
+                var primaryProduct = crop.products[0];
+                primaryProduct.quantity = patch.QuantitySelector(cfg);
+                crop.products[0] = primaryProduct;
+            }
         }
 
         private readonly struct CropPatchEntry
