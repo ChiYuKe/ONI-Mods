@@ -221,7 +221,7 @@ namespace StorageNetwork.UI
 
             List<StorageNetwork.API.StorageNetworkStorageRowButton> extraButtons =
                 StorageNetworkInterfaceResolver.GetStorageRowButtons(storage).ToList();
-            if (StorageNetworkStorageRules.IsNetworkPortStorage(storage))
+            if (storage != null)
             {
                 extraButtons.Add(new StorageNetwork.API.StorageNetworkStorageRowButton(
                     "storage_network.locate_port",
