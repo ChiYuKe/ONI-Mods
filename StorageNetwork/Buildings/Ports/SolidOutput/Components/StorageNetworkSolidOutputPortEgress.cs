@@ -209,6 +209,11 @@ namespace StorageNetwork.Components
                 source,
                 requestTags,
                 transferWorkspace);
+            if (result.MovedKg > PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT)
+            {
+                StorageNetwork.Core.StorageNetworkConnectionActivity.Mark(this);
+            }
+
             requestWake.RecordResult(result.MovedKg > PICKUPABLETUNING.MINIMUM_PICKABLE_AMOUNT,
                 requestWorld, requestTags, source);
 

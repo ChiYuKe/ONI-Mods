@@ -10,12 +10,11 @@ namespace StorageNetwork.UI.Overlays
     {
         private const float ConnectionRefreshSeconds = 0.4f;
 
-        private readonly Color inputConnectionColor;
         private readonly Color outputConnectionColor;
         private readonly List<StorageNetworkConnectionLink> connections = new List<StorageNetworkConnectionLink>();
         private readonly List<StorageNetworkConnectionArrow> arrows = new List<StorageNetworkConnectionArrow>();
         private readonly List<StorageNetworkConnectionHighlight> highlights = new List<StorageNetworkConnectionHighlight>();
-        private readonly HashSet<int> highlightedObjectIds = new HashSet<int>();
+        private readonly Dictionary<int, Rect> buildingScreenBounds = new Dictionary<int, Rect>();
         private GameObject root;
         private RectTransform rootRect;
         private Canvas canvas;
@@ -23,9 +22,8 @@ namespace StorageNetwork.UI.Overlays
         private bool active;
         private float refreshTimer;
 
-        public StorageNetworkConnectionOverlayView(Color inputConnectionColor, Color outputConnectionColor)
+        public StorageNetworkConnectionOverlayView(Color outputConnectionColor)
         {
-            this.inputConnectionColor = inputConnectionColor;
             this.outputConnectionColor = outputConnectionColor;
         }
 
@@ -39,7 +37,7 @@ namespace StorageNetwork.UI.Overlays
                 arrows.Clear();
                 highlights.Clear();
                 connections.Clear();
-                graphic?.SetConnections(arrows, highlights, inputConnectionColor, outputConnectionColor);
+                graphic?.SetConnections(arrows, highlights, outputConnectionColor);
                 if (root != null && root.activeSelf)
                 {
                     root.SetActive(false);
@@ -74,7 +72,7 @@ namespace StorageNetwork.UI.Overlays
             }
 
             RefreshArrowPositions();
-            graphic.SetConnections(arrows, highlights, inputConnectionColor, outputConnectionColor);
+            graphic.SetConnections(arrows, highlights, outputConnectionColor);
         }
 
         public void Reset()
@@ -83,7 +81,7 @@ namespace StorageNetwork.UI.Overlays
             connections.Clear();
             arrows.Clear();
             highlights.Clear();
-            highlightedObjectIds.Clear();
+            buildingScreenBounds.Clear();
 
             if (root != null)
             {
@@ -126,7 +124,7 @@ namespace StorageNetwork.UI.Overlays
             graphic.raycastTarget = false;
             graphic.color = Color.white;
 
-            // Keep guide lines behind the game's overlay UI while still above the world.
+            // Keep direction markers above the world and behind the game's overlay UI.
             root.transform.SetAsFirstSibling();
             root.SetActive(active);
             return true;
@@ -136,7 +134,7 @@ namespace StorageNetwork.UI.Overlays
         {
             arrows.Clear();
             highlights.Clear();
-            highlightedObjectIds.Clear();
+            buildingScreenBounds.Clear();
             Camera worldCamera = Camera.main;
             if (worldCamera == null || rootRect == null || canvas == null)
             {
@@ -144,10 +142,16 @@ namespace StorageNetwork.UI.Overlays
             }
 
             Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            GameObject focus = GetSelectedConnectionEndpoint();
             for (int i = 0; i < connections.Count; i++)
             {
                 StorageNetworkConnectionLink connection = connections[i];
                 if (connection.Source == null || connection.Target == null)
+                {
+                    continue;
+                }
+
+                if (focus != null && connection.Source != focus && connection.Target != focus)
                 {
                     continue;
                 }
@@ -179,10 +183,15 @@ namespace StorageNetwork.UI.Overlays
                 }
 
                 screenDirection /= screenDistance;
-                sourceScreen.x += screenDirection.x * 12f;
-                sourceScreen.y += screenDirection.y * 12f;
-                targetScreen.x -= screenDirection.x * 20f;
-                targetScreen.y -= screenDirection.y * 20f;
+                float sourceClearance = GetEndpointClearance(connection.Source, sourceScreen, screenDirection);
+                float targetClearance = GetEndpointClearance(connection.Target, targetScreen, -screenDirection);
+                if (screenDistance <= sourceClearance + targetClearance)
+                {
+                    continue;
+                }
+
+                sourceScreen += (Vector3)(screenDirection * sourceClearance);
+                targetScreen -= (Vector3)(screenDirection * targetClearance);
 
                 if (!ClipLineToScreen(ref sourceScreen, ref targetScreen))
                 {
@@ -203,13 +212,54 @@ namespace StorageNetwork.UI.Overlays
                     continue;
                 }
 
-                arrows.Add(new StorageNetworkConnectionArrow(sourceLocal, targetLocal, connection.Flow));
+                arrows.Add(new StorageNetworkConnectionArrow(sourceLocal, targetLocal, connection.Flow, connection.IsActive));
             }
+        }
+
+        private GameObject GetSelectedConnectionEndpoint()
+        {
+            KSelectable selected = SelectTool.Instance != null ? SelectTool.Instance.selected : null;
+            if (selected == null)
+            {
+                return null;
+            }
+
+            Building building = selected.GetComponentInParent<Building>();
+            GameObject endpoint = building != null ? building.gameObject : selected.gameObject;
+            for (int i = 0; i < connections.Count; i++)
+            {
+                StorageNetworkConnectionLink connection = connections[i];
+                if (connection.Source == endpoint || connection.Target == endpoint)
+                {
+                    return endpoint;
+                }
+            }
+
+            return null;
+        }
+
+        private float GetEndpointClearance(GameObject endpoint, Vector2 center, Vector2 direction)
+        {
+            const float gap = 6f;
+            if (!buildingScreenBounds.TryGetValue(endpoint.GetInstanceID(), out Rect bounds))
+            {
+                return gap;
+            }
+
+            // Find where the direction from the building center exits its footprint.
+            float horizontalExit = Mathf.Abs(direction.x) > 0.0001f
+                ? ((direction.x > 0f ? bounds.xMax : bounds.xMin) - center.x) / direction.x
+                : float.PositiveInfinity;
+            float verticalExit = Mathf.Abs(direction.y) > 0.0001f
+                ? ((direction.y > 0f ? bounds.yMax : bounds.yMin) - center.y) / direction.y
+                : float.PositiveInfinity;
+            return Mathf.Max(0f, Mathf.Min(horizontalExit, verticalExit)) + gap;
         }
 
         private void AddBuildingHighlight(GameObject gameObject, Camera worldCamera, Camera uiCamera)
         {
-            if (gameObject == null || !highlightedObjectIds.Add(gameObject.GetInstanceID()))
+            int objectId = gameObject.GetInstanceID();
+            if (buildingScreenBounds.ContainsKey(objectId))
             {
                 return;
             }
@@ -262,6 +312,8 @@ namespace StorageNetwork.UI.Overlays
             }
 
             const float padding = 3f;
+            buildingScreenBounds.Add(objectId, Rect.MinMaxRect(
+                minX - padding, minY - padding, maxX + padding, maxY + padding));
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     rootRect,
                     new Vector2(minX - padding, minY - padding),
@@ -381,11 +433,16 @@ namespace StorageNetwork.UI.Overlays
 
     internal readonly struct StorageNetworkConnectionLink
     {
-        public StorageNetworkConnectionLink(GameObject source, GameObject target, StorageNetworkConnectionFlow flow)
+        public StorageNetworkConnectionLink(
+            GameObject source,
+            GameObject target,
+            StorageNetworkConnectionFlow flow,
+            bool isActive)
         {
             Source = source;
             Target = target;
             Flow = flow;
+            IsActive = isActive;
         }
 
         public GameObject Source { get; }
@@ -393,6 +450,8 @@ namespace StorageNetwork.UI.Overlays
         public GameObject Target { get; }
 
         public StorageNetworkConnectionFlow Flow { get; }
+
+        public bool IsActive { get; }
     }
 
     internal enum StorageNetworkConnectionFlow
@@ -403,11 +462,16 @@ namespace StorageNetwork.UI.Overlays
 
     internal readonly struct StorageNetworkConnectionArrow
     {
-        public StorageNetworkConnectionArrow(Vector2 start, Vector2 end, StorageNetworkConnectionFlow flow)
+        public StorageNetworkConnectionArrow(
+            Vector2 start,
+            Vector2 end,
+            StorageNetworkConnectionFlow flow,
+            bool isActive)
         {
             Start = start;
             End = end;
             Flow = flow;
+            IsActive = isActive;
         }
 
         public Vector2 Start { get; }
@@ -415,6 +479,8 @@ namespace StorageNetwork.UI.Overlays
         public Vector2 End { get; }
 
         public StorageNetworkConnectionFlow Flow { get; }
+
+        public bool IsActive { get; }
     }
 
     internal readonly struct StorageNetworkConnectionHighlight
@@ -438,12 +504,12 @@ namespace StorageNetwork.UI.Overlays
 
     internal static class StorageNetworkConnectionCollector
     {
-        private static readonly HashSet<long> ConnectionKeys = new HashSet<long>();
+        private static readonly Dictionary<long, int> ConnectionIndices = new Dictionary<long, int>();
 
         public static void Collect(List<StorageNetworkConnectionLink> destination)
         {
             destination.Clear();
-            ConnectionKeys.Clear();
+            ConnectionIndices.Clear();
 
             int activeWorldId = ClusterManager.Instance != null ? ClusterManager.Instance.activeWorldId : -1;
 
@@ -545,6 +611,7 @@ namespace StorageNetwork.UI.Overlays
                 StorageObject(storage),
                 ComponentObject(component),
                 StorageNetworkConnectionFlow.OutOfNetwork,
+                component.GetInstanceID(),
                 activeWorldId,
                 destination);
         }
@@ -565,6 +632,7 @@ namespace StorageNetwork.UI.Overlays
                 ComponentObject(component),
                 StorageObject(storage),
                 StorageNetworkConnectionFlow.IntoNetwork,
+                component.GetInstanceID(),
                 activeWorldId,
                 destination);
         }
@@ -573,6 +641,7 @@ namespace StorageNetwork.UI.Overlays
             GameObject source,
             GameObject target,
             StorageNetworkConnectionFlow flow,
+            int activityComponentInstanceId,
             int activeWorldId,
             List<StorageNetworkConnectionLink> destination)
         {
@@ -589,10 +658,20 @@ namespace StorageNetwork.UI.Overlays
             }
 
             long key = ((long)source.GetInstanceID() << 32) | (uint)target.GetInstanceID();
-            if (ConnectionKeys.Add(key))
+            bool isActive = StorageNetworkConnectionActivity.IsActive(activityComponentInstanceId);
+            if (ConnectionIndices.TryGetValue(key, out int existingIndex))
             {
-                destination.Add(new StorageNetworkConnectionLink(source, target, flow));
+                StorageNetworkConnectionLink existing = destination[existingIndex];
+                if (isActive && !existing.IsActive)
+                {
+                    destination[existingIndex] = new StorageNetworkConnectionLink(source, target, flow, true);
+                }
+
+                return;
             }
+
+            ConnectionIndices[key] = destination.Count;
+            destination.Add(new StorageNetworkConnectionLink(source, target, flow, isActive));
         }
 
         private static GameObject StorageObject(Storage storage)
@@ -620,21 +699,34 @@ namespace StorageNetwork.UI.Overlays
 
     public sealed class StorageNetworkConnectionOverlayGraphic : MaskableGraphic
     {
-        private const int CurveSegments = 28;
-        private const float OutlineThickness = 8f;
-        private const float LineThickness = 4f;
-        private const float OutlineArrowWidth = 21f;
-        private const float ArrowWidth = 14f;
-        private const float ArrowLength = 19f;
+        private const float AntialiasWidth = 1.2f;
+        private const float FlowArrowLength = 16f;
+        private const float FlowArrowWidth = 15f;
+        private const float FlowArrowSpacing = 24f;
+        private const int MaxFlowArrowsPerConnection = 64;
+        private const float FlowArrowCycleSeconds = 0.55f;
+        private const float ActiveArrowOutlineWidth = 1.6f;
+        private static readonly Color32 ActiveInputArrowColor = new Color32(255, 145, 36, 255);
+        private static readonly Color32 ActiveOutputArrowColor = new Color32(203, 126, 255, 255);
+        private static readonly Color32 ActiveArrowOutlineColor = new Color32(13, 21, 32, 255);
+
+        // Counterclockwise outline. Positive X points in the direction of flow.
+        private static readonly Vector2[] FlowArrowOutline =
+        {
+            new Vector2(FlowArrowLength * 0.5f, 0f),
+            new Vector2(FlowArrowLength * 0.05f, FlowArrowWidth * 0.5f),
+            new Vector2(-FlowArrowLength * 0.5f, FlowArrowWidth * 0.5f),
+            new Vector2(-FlowArrowLength * 0.05f, 0f),
+            new Vector2(-FlowArrowLength * 0.5f, -FlowArrowWidth * 0.5f),
+            new Vector2(FlowArrowLength * 0.05f, -FlowArrowWidth * 0.5f)
+        };
         private readonly List<StorageNetworkConnectionArrow> arrows = new List<StorageNetworkConnectionArrow>();
         private readonly List<StorageNetworkConnectionHighlight> highlights = new List<StorageNetworkConnectionHighlight>();
-        private Color inputConnectionColor = new Color32(151, 229, 104, 255);
         private Color outputConnectionColor = new Color32(72, 220, 255, 255);
 
         internal void SetConnections(
             List<StorageNetworkConnectionArrow> arrowValues,
             List<StorageNetworkConnectionHighlight> highlightValues,
-            Color inputColor,
             Color outputColor)
         {
             arrows.Clear();
@@ -649,7 +741,6 @@ namespace StorageNetwork.UI.Overlays
                 highlights.AddRange(highlightValues);
             }
 
-            inputConnectionColor = inputColor;
             outputConnectionColor = outputColor;
             SetVerticesDirty();
         }
@@ -662,32 +753,30 @@ namespace StorageNetwork.UI.Overlays
                 AddBuildingHighlight(vertexHelper, highlights[i]);
             }
 
+            float flowPhase = Mathf.Repeat(Time.unscaledTime / FlowArrowCycleSeconds, 1f);
+            DrawFlowArrows(vertexHelper, flowPhase, false);
+            DrawFlowArrows(vertexHelper, flowPhase, true);
+        }
+
+        private void DrawFlowArrows(VertexHelper vertexHelper, float flowPhase, bool active)
+        {
             for (int i = 0; i < arrows.Count; i++)
             {
                 StorageNetworkConnectionArrow arrow = arrows[i];
-                Color32 arrowColor = (Color32)(arrow.Flow == StorageNetworkConnectionFlow.IntoNetwork
-                    ? inputConnectionColor
-                    : outputConnectionColor);
-                float arcSide = i % 2 == 0 ? 1f : -1f;
-                AddCurvedArrow(
-                    vertexHelper,
-                    arrow.Start,
-                    arrow.End,
-                    new Color32(5, 13, 24, 242),
-                    OutlineThickness,
-                    OutlineArrowWidth,
-                    ArrowLength + 4f,
-                    arcSide);
-                AddCurvedArrow(
-                    vertexHelper,
-                    arrow.Start,
-                    arrow.End,
-                    arrowColor,
-                    LineThickness,
-                    ArrowWidth,
-                    ArrowLength,
-                    arcSide);
-                AddFlowMarkers(vertexHelper, arrow.Start, arrow.End, arcSide);
+                if (arrow.IsActive != active)
+                {
+                    continue;
+                }
+
+                bool input = arrow.Flow == StorageNetworkConnectionFlow.IntoNetwork;
+                Color32 arrowColor = input ? GetNativeFlowArrowColor() : (Color32)outputConnectionColor;
+                if (active)
+                {
+                    arrowColor = input ? ActiveInputArrowColor : ActiveOutputArrowColor;
+                }
+
+                arrowColor.a = byte.MaxValue;
+                AddFlowArrows(vertexHelper, arrow, flowPhase, arrowColor);
             }
         }
 
@@ -720,90 +809,117 @@ namespace StorageNetwork.UI.Overlays
             AddThickSegment(vertexHelper, start, end, 2f, edge);
         }
 
-        private static void AddCurvedArrow(
+        private static void AddFlowArrows(
             VertexHelper vertexHelper,
-            Vector2 start,
-            Vector2 end,
-            Color32 color,
-            float thickness,
-            float headWidth,
-            float headLength,
-            float arcSide)
+            StorageNetworkConnectionArrow arrow,
+            float flowPhase,
+            Color32 color)
         {
-            GetCurveControls(start, end, arcSide, out Vector2 control1, out Vector2 control2);
-            Vector2 endTangent = (end - control2).normalized;
+            Vector2 start = arrow.Start;
+            Vector2 end = arrow.End;
             float length = (end - start).magnitude;
-            if (length < 2f)
+            if (length < 8f)
             {
                 return;
             }
 
-            headLength = Mathf.Min(headLength, length * 0.45f);
-            Vector2 shoulder = end - endTangent * headLength;
-            Vector2 previous = start;
-            for (int segment = 1; segment <= CurveSegments; segment++)
+            GetCurveControls(start, end, out Vector2 control1, out Vector2 control2);
+            int markerCount = Mathf.Clamp(Mathf.RoundToInt(length / FlowArrowSpacing), 1, MaxFlowArrowsPerConnection);
+            float markerScale = Mathf.Min(1f, length / (FlowArrowLength + 2f * AntialiasWidth));
+            for (int i = 0; i < markerCount; i++)
             {
-                float t = (float)segment / CurveSegments;
-                Vector2 point = EvaluateCurve(start, control1, control2, end, t);
-                if (segment == CurveSegments)
-                {
-                    point = shoulder;
-                }
-
-                AddThickSegment(vertexHelper, previous, point, thickness, color);
-                previous = point;
+                float t = (i + flowPhase) / markerCount;
+                Vector2 center = EvaluateCurve(start, control1, control2, end, t);
+                Vector2 tangent = EvaluateCurveTangent(start, control1, control2, end, t);
+                AddFlowArrow(vertexHelper, center, tangent, markerScale, color, arrow.IsActive);
             }
-
-            Vector2 perpendicular = new Vector2(-endTangent.y, endTangent.x);
-            Vector2 halfHead = perpendicular * (headWidth * 0.5f);
-            AddTriangle(
-                vertexHelper,
-                end,
-                shoulder + halfHead,
-                shoulder - halfHead,
-                color);
         }
 
-        private static void AddFlowMarkers(VertexHelper vertexHelper, Vector2 start, Vector2 end, float arcSide)
+        private static Color32 GetNativeFlowArrowColor()
         {
-            GetCurveControls(start, end, arcSide, out Vector2 control1, out Vector2 control2);
-            float phase = (Time.unscaledTime * 0.16f) % 0.28f;
-            AddFlowMarker(vertexHelper, start, control1, control2, end, 0.25f + phase);
-            AddFlowMarker(vertexHelper, start, control1, control2, end, 0.55f + phase);
+            ColorSet colorSet = GlobalAssets.Instance != null ? GlobalAssets.Instance.colorSet : null;
+            return colorSet != null
+                ? colorSet.flowArrowColor
+                : new Color32(85, 255, 125, 255);
         }
 
-        private static void AddFlowMarker(
+        private static void AddFlowArrow(
             VertexHelper vertexHelper,
-            Vector2 start,
-            Vector2 control1,
-            Vector2 control2,
-            Vector2 end,
-            float t)
+            Vector2 center,
+            Vector2 tangent,
+            float scale,
+            Color32 color,
+            bool active)
         {
-            Vector2 center = EvaluateCurve(start, control1, control2, end, t);
-            Vector2 tangent = EvaluateCurveTangent(start, control1, control2, end, t).normalized;
             if (tangent.sqrMagnitude < 0.01f)
             {
                 return;
             }
 
-            Vector2 perpendicular = new Vector2(-tangent.y, tangent.x);
-            const float markerLength = 12f;
-            const float markerWidth = 8f;
-            Vector2 basePoint = center - tangent * markerLength * 0.5f;
-            Vector2 halfWidth = perpendicular * (markerWidth * 0.5f);
-            AddTriangle(
-                vertexHelper,
-                center + tangent * markerLength * 0.5f,
-                basePoint + halfWidth,
-                basePoint - halfWidth,
-                new Color32(224, 250, 255, 255));
+            tangent.Normalize();
+            Vector2 perpendicular = Vector2.Perpendicular(tangent);
+            Color32 transparent = active ? ActiveArrowOutlineColor : color;
+            transparent.a = 0;
+
+            int firstIndex = vertexHelper.currentVertCount;
+            int cornerCount = FlowArrowOutline.Length;
+            int verticesPerCorner = active ? 4 : 2;
+            for (int i = 0; i < cornerCount; i++)
+            {
+                Vector2 corner = FlowArrowOutline[i];
+                Vector2 previous = FlowArrowOutline[(i + cornerCount - 1) % cornerCount];
+                Vector2 next = FlowArrowOutline[(i + 1) % cornerCount];
+                Vector2 incomingNormal = Vector2.Perpendicular(previous - corner).normalized;
+                Vector2 outgoingNormal = Vector2.Perpendicular(corner - next).normalized;
+                Vector2 offset = (incomingNormal + outgoingNormal) /
+                    (1f + Vector2.Dot(incomingNormal, outgoingNormal));
+
+                Vector2 inner = center + (tangent * corner.x + perpendicular * corner.y) * scale;
+                Vector2 outward = tangent * offset.x + perpendicular * offset.y;
+                Vector2 edge = inner;
+                vertexHelper.AddVert(inner, color, Vector2.zero);
+                if (active)
+                {
+                    edge += outward * (ActiveArrowOutlineWidth * scale);
+                    vertexHelper.AddVert(inner, ActiveArrowOutlineColor, Vector2.zero);
+                    vertexHelper.AddVert(edge, ActiveArrowOutlineColor, Vector2.zero);
+                }
+
+                vertexHelper.AddVert(edge + outward * AntialiasWidth, transparent, Vector2.zero);
+            }
+
+            // The front tip can fan across both arms without filling the rear notch.
+            for (int i = 1; i < cornerCount - 1; i++)
+            {
+                vertexHelper.AddTriangle(firstIndex,
+                    firstIndex + verticesPerCorner * i, firstIndex + verticesPerCorner * (i + 1));
+            }
+
+            for (int i = 0; i < cornerCount; i++)
+            {
+                int inner = firstIndex + verticesPerCorner * i;
+                int nextInner = firstIndex + verticesPerCorner * ((i + 1) % cornerCount);
+                if (active)
+                {
+                    AddFlowArrowBand(vertexHelper, inner + 1, nextInner + 1);
+                    AddFlowArrowBand(vertexHelper, inner + 2, nextInner + 2);
+                }
+                else
+                {
+                    AddFlowArrowBand(vertexHelper, inner, nextInner);
+                }
+            }
+        }
+
+        private static void AddFlowArrowBand(VertexHelper vertexHelper, int inner, int nextInner)
+        {
+            vertexHelper.AddTriangle(inner, inner + 1, nextInner + 1);
+            vertexHelper.AddTriangle(inner, nextInner + 1, nextInner);
         }
 
         private static void GetCurveControls(
             Vector2 start,
             Vector2 end,
-            float arcSide,
             out Vector2 control1,
             out Vector2 control2)
         {
@@ -811,7 +927,7 @@ namespace StorageNetwork.UI.Overlays
             float length = delta.magnitude;
             Vector2 direction = length > 0.01f ? delta / length : Vector2.right;
             Vector2 normal = new Vector2(-direction.y, direction.x);
-            float bend = Mathf.Clamp(length * 0.14f, 20f, 72f) * arcSide;
+            float bend = Mathf.Min(length * 0.05f, 24f);
             control1 = start + delta * 0.32f + normal * bend;
             control2 = end - delta * 0.32f + normal * bend;
         }
@@ -859,14 +975,28 @@ namespace StorageNetwork.UI.Overlays
                 return;
             }
 
-            Vector2 perpendicular = new Vector2(-delta.y / length, delta.x / length) * (thickness * 0.5f);
-            AddQuad(
-                vertexHelper,
-                start + perpendicular,
-                start - perpendicular,
-                end - perpendicular,
-                end + perpendicular,
-                color);
+            Vector2 perpendicular = new Vector2(-delta.y / length, delta.x / length);
+            Vector2 halfThickness = perpendicular * (thickness * 0.5f);
+            Vector2 outerThickness = perpendicular * (thickness * 0.5f + AntialiasWidth);
+            Color32 transparent = color;
+            transparent.a = 0;
+
+            int firstIndex = vertexHelper.currentVertCount;
+            vertexHelper.AddVert(start + outerThickness, transparent, Vector2.zero);
+            vertexHelper.AddVert(start + halfThickness, color, Vector2.zero);
+            vertexHelper.AddVert(start - halfThickness, color, Vector2.zero);
+            vertexHelper.AddVert(start - outerThickness, transparent, Vector2.zero);
+            vertexHelper.AddVert(end + outerThickness, transparent, Vector2.zero);
+            vertexHelper.AddVert(end + halfThickness, color, Vector2.zero);
+            vertexHelper.AddVert(end - halfThickness, color, Vector2.zero);
+            vertexHelper.AddVert(end - outerThickness, transparent, Vector2.zero);
+
+            vertexHelper.AddTriangle(firstIndex + 1, firstIndex + 2, firstIndex + 6);
+            vertexHelper.AddTriangle(firstIndex + 6, firstIndex + 5, firstIndex + 1);
+            vertexHelper.AddTriangle(firstIndex, firstIndex + 1, firstIndex + 5);
+            vertexHelper.AddTriangle(firstIndex + 5, firstIndex + 4, firstIndex);
+            vertexHelper.AddTriangle(firstIndex + 2, firstIndex + 3, firstIndex + 7);
+            vertexHelper.AddTriangle(firstIndex + 7, firstIndex + 6, firstIndex + 2);
         }
 
         private static void AddQuad(
@@ -886,18 +1016,5 @@ namespace StorageNetwork.UI.Overlays
             vertexHelper.AddTriangle(firstIndex + 2, firstIndex + 3, firstIndex);
         }
 
-        private static void AddTriangle(
-            VertexHelper vertexHelper,
-            Vector2 first,
-            Vector2 second,
-            Vector2 third,
-            Color32 color)
-        {
-            int firstIndex = vertexHelper.currentVertCount;
-            vertexHelper.AddVert(first, color, Vector2.zero);
-            vertexHelper.AddVert(second, color, Vector2.zero);
-            vertexHelper.AddVert(third, color, Vector2.zero);
-            vertexHelper.AddTriangle(firstIndex, firstIndex + 1, firstIndex + 2);
-        }
     }
 }

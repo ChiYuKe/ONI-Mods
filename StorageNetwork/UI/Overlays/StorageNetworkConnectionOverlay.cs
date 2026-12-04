@@ -20,7 +20,6 @@ namespace StorageNetwork.UI.Overlays
         private static readonly Color InputConnectionColor = new Color32(151, 229, 104, 255);
         private static readonly Color OutputConnectionColor = new Color32(72, 220, 255, 255);
         private static readonly StorageNetworkConnectionOverlayView View = new StorageNetworkConnectionOverlayView(
-            InputConnectionColor,
             OutputConnectionColor);
 
         public static void ResetRuntimeState()

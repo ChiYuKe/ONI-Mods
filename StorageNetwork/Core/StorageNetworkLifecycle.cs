@@ -24,6 +24,7 @@ namespace StorageNetwork.Core
             ProductionOrderService.ResetRuntimeState();
             StorageNetworkWorldPanelRegistry.ResetRuntimeState();
             StorageNetworkWorldTextPanel.ResetRuntimeState();
+            StorageNetworkConnectionActivity.ResetRuntimeState();
             StorageNetworkConnectionOverlay.ResetRuntimeState();
             StorageNetworkModInfoResolver.ResetRuntimeState();
             StorageNetworkInterfaceResolver.ResetRuntimeState();
