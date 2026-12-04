@@ -4,6 +4,7 @@ using StorageNetwork.ModConfig;
 using StorageNetwork.ProductionOrders;
 using StorageNetwork.Services;
 using StorageNetwork.UI;
+using StorageNetwork.UI.Overlays;
 
 namespace StorageNetwork.Core
 {
@@ -23,6 +24,7 @@ namespace StorageNetwork.Core
             ProductionOrderService.ResetRuntimeState();
             StorageNetworkWorldPanelRegistry.ResetRuntimeState();
             StorageNetworkWorldTextPanel.ResetRuntimeState();
+            StorageNetworkConnectionOverlay.ResetRuntimeState();
             StorageNetworkModInfoResolver.ResetRuntimeState();
             StorageNetworkInterfaceResolver.ResetRuntimeState();
             StorageNetworkInputTargetReservationService.ResetRuntimeState();

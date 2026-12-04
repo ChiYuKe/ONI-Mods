@@ -2665,9 +2665,37 @@ msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.OUTPUT_PORT_REQUEST_RATE_VALU
 msgid "{0}/秒"
 msgstr "{0}/s"
 
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.OUTPUT_PORT_REQUEST_RATE_TOOLTIP"
+msgid "每秒从储存网络请求的材料上限：{0} kg/s"
+msgstr "Maximum material request from the Storage Network per second: {0} kg/s"
+
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.OUTPUT_PORT_SET_REQUEST_RATE"
 msgid "设置请求速率"
 msgstr "Set Request Rate"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW"
+msgid "连接视图"
+msgstr "Connection View"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_TOOLTIP"
+msgid "用箭头显示模组组件与指定服务器之间的关联。自动策略没有固定服务器，不显示连线。"
+msgstr "Show arrows between mod components and explicitly assigned servers. Automatic policies are not tied to one server."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_INPUT_LEGEND"
+msgid "流入网络"
+msgstr "Into Network"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_INPUT_LEGEND_TOOLTIP"
+msgid "绿色箭头表示物料或能量从端口、建筑流入储存网络。"
+msgstr "Green arrows show materials or power flowing from a port or building into Storage Network."
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_OUTPUT_LEGEND"
+msgid "流出网络"
+msgstr "Out of Network"
+
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_OUTPUT_LEGEND_TOOLTIP"
+msgid "青色箭头表示物料或能量从储存网络流向端口、建筑。"
+msgstr "Cyan arrows show materials or power flowing from Storage Network to a port or building."
 
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.POWER_INPUT_PORT_STORE_TITLE"
 msgid "电力入网"

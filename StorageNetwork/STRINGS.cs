@@ -698,7 +698,14 @@ namespace StorageNetwork
                 public static LocString OUTPUT_PORT_REQUEST_RATE = "请求速率";
                 public static LocString OUTPUT_PORT_OUTPUT_RATE = "输出速率";
                 public static LocString OUTPUT_PORT_REQUEST_RATE_VALUE = "{0}/秒";
+                public static LocString OUTPUT_PORT_REQUEST_RATE_TOOLTIP = "每秒从储存网络请求的材料上限：{0} kg/s";
                 public static LocString OUTPUT_PORT_SET_REQUEST_RATE = "设置请求速率";
+                public static LocString CONNECTION_VIEW = "连接视图";
+                public static LocString CONNECTION_VIEW_TOOLTIP = "用箭头显示模组组件与指定服务器之间的关联。自动策略没有固定服务器，不显示连线。";
+                public static LocString CONNECTION_VIEW_INPUT_LEGEND = "流入网络";
+                public static LocString CONNECTION_VIEW_INPUT_LEGEND_TOOLTIP = "绿色箭头表示物料或能量从端口、建筑流入储存网络。";
+                public static LocString CONNECTION_VIEW_OUTPUT_LEGEND = "流出网络";
+                public static LocString CONNECTION_VIEW_OUTPUT_LEGEND_TOOLTIP = "青色箭头表示物料或能量从储存网络流向端口、建筑。";
                 public static LocString POWER_INPUT_PORT_STORE_TITLE = "电力入网";
                 public static LocString POWER_INPUT_PORT_STORE_ENABLED = "向网络输入";
                 public static LocString POWER_INPUT_PORT_STORE_DESC = "开启后，端口会把连接电路中的外部电力存入储存网络中的电池服务器。";

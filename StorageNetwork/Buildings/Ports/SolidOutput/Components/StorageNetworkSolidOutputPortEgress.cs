@@ -11,7 +11,7 @@ using Loc = StorageNetwork.STRINGS;
 namespace StorageNetwork.Components
 {
     [SerializationConfig(MemberSerialization.OptIn)]
-    public sealed class StorageNetworkSolidOutputPortEgress : KMonoBehaviour, ISim1000ms, ISidescreenButtonControl
+    public sealed class StorageNetworkSolidOutputPortEgress : KMonoBehaviour, ISim1000ms, ISidescreenButtonControl, ISingleSliderControl
     {
         private const float RetrySeconds = 1f;
         public const float DefaultRequestRateKgPerSecond = 20f;
@@ -301,6 +301,47 @@ namespace StorageNetwork.Components
         public static float GetMaxRequestRateKgPerSecond()
         {
             return Mathf.Max(MinRequestRateKgPerSecond, Config.Instance.SolidOutputMaxKgPerSecond);
+        }
+
+        public string SliderTitleKey => "STRINGS.UI.STORAGE_NETWORK.OUTPUT_PORT_REQUEST_RATE";
+
+        public string SliderUnits => "kg/s";
+
+        public int SliderDecimalPlaces(int index)
+        {
+            return 2;
+        }
+
+        public float GetSliderMin(int index)
+        {
+            return MinRequestRateKgPerSecond;
+        }
+
+        public float GetSliderMax(int index)
+        {
+            return GetMaxRequestRateKgPerSecond();
+        }
+
+        public float GetSliderValue(int index)
+        {
+            return GetRequestRateKgPerSecond();
+        }
+
+        public void SetSliderValue(float value, int index)
+        {
+            SetRequestRateKgPerSecond(value);
+        }
+
+        public string GetSliderTooltipKey(int index)
+        {
+            return "STRINGS.UI.STORAGE_NETWORK.OUTPUT_PORT_REQUEST_RATE_TOOLTIP";
+        }
+
+        public string GetSliderTooltip(int index)
+        {
+            return string.Format(
+                Loc.Get(Loc.UI.STORAGE_NETWORK.OUTPUT_PORT_REQUEST_RATE_TOOLTIP),
+                GetRequestRateKgPerSecond().ToString("0.##"));
         }
 
         public void SetButtonTextOverride(ButtonMenuTextOverride textOverride)
