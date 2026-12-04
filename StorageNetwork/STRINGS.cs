@@ -873,6 +873,12 @@ namespace StorageNetwork
                 public static LocString CONFIG_ABNORMAL_TIMEOUT_DESC = "订单多长时间无进度后自动取消排产。";
                 public static LocString CONFIG_COMPLETED_RETENTION = "完成订单保留周期";
                 public static LocString CONFIG_COMPLETED_RETENTION_DESC = "完成/取消/异常订单在列表中保留多久。";
+                public static LocString CONFIG_SMALL_MATERIAL_SERVER_CAPACITY = "小型材料服务器容量 kg";
+                public static LocString CONFIG_SMALL_MATERIAL_SERVER_CAPACITY_DESC = "小型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。";
+                public static LocString CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY = "中型材料服务器容量 kg";
+                public static LocString CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY_DESC = "中型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。";
+                public static LocString CONFIG_LARGE_MATERIAL_SERVER_CAPACITY = "大型材料服务器容量 kg";
+                public static LocString CONFIG_LARGE_MATERIAL_SERVER_CAPACITY_DESC = "大型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。";
                 public static LocString CONFIG_SERVER_CAPACITY_MULTIPLIER = "服务器容量倍率";
                 public static LocString CONFIG_SERVER_CAPACITY_MULTIPLIER_DESC = "影响新建储存服务器和电池服务器的容量。已存在建筑通常需要重建或重新加载后才完全刷新。";
                 public static LocString CONFIG_PORT_CAPACITY_MULTIPLIER = "端口缓存容量倍率";

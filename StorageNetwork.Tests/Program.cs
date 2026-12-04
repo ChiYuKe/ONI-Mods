@@ -34,6 +34,7 @@ internal static class Program
         TradingRefreshCacheChecks.Verify(Check);
         TradingGroupChatChecks.Verify(Check);
         TradingWeeklyReportChecks.Verify(Check);
+        MaterialServerCapacityChecks.Verify(Check);
         StorageCategoryRuntimeChecks.Verify(Check);
         VerifyDebounceCoalescesRequests();
         VerifyDebounceCancellation();

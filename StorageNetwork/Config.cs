@@ -139,6 +139,36 @@ namespace StorageNetwork
         public float ServerCapacityMultiplier { get; set; }
 
         [ModConfigOption(
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_SMALL_MATERIAL_SERVER_CAPACITY",
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_SMALL_MATERIAL_SERVER_CAPACITY_DESC",
+            "小型材料服务器容量 kg",
+            "小型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。",
+            1f,
+            100000000f)]
+        [JsonProperty]
+        public float SmallMaterialServerCapacityKg { get; set; }
+
+        [ModConfigOption(
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY",
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_MEDIUM_MATERIAL_SERVER_CAPACITY_DESC",
+            "中型材料服务器容量 kg",
+            "中型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。",
+            1f,
+            100000000f)]
+        [JsonProperty]
+        public float MediumMaterialServerCapacityKg { get; set; }
+
+        [ModConfigOption(
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_LARGE_MATERIAL_SERVER_CAPACITY",
+            "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_LARGE_MATERIAL_SERVER_CAPACITY_DESC",
+            "大型材料服务器容量 kg",
+            "大型固体、液体和气体服务器的基础容量，仍受服务器容量倍率影响。重新加载后更新已有建筑。",
+            1f,
+            100000000f)]
+        [JsonProperty]
+        public float LargeMaterialServerCapacityKg { get; set; }
+
+        [ModConfigOption(
             "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_PORT_CAPACITY_MULTIPLIER",
             "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONFIG_PORT_CAPACITY_MULTIPLIER_DESC",
             "端口缓存容量倍率",
@@ -298,6 +328,9 @@ namespace StorageNetwork
             ProductionPlanMaxDepth = 4;
             AbnormalOrderTimeoutCycles = 0.5f;
             FinishedOrderRecordLifetimeCycles = 1f;
+            SmallMaterialServerCapacityKg = 25000f;
+            MediumMaterialServerCapacityKg = 100000f;
+            LargeMaterialServerCapacityKg = 2500000f;
             ServerCapacityMultiplier = 1f;
             PortCapacityMultiplier = 1f;
             PowerPortCapacityMultiplier = 1f;
@@ -387,6 +420,9 @@ namespace StorageNetwork
             ProductionPlanMaxDepth = Math.Max(1, Math.Min(10, ProductionPlanMaxDepth));
             AbnormalOrderTimeoutCycles = Clamp(AbnormalOrderTimeoutCycles, 0.05f, 10f);
             FinishedOrderRecordLifetimeCycles = Clamp(FinishedOrderRecordLifetimeCycles, 0.05f, 20f);
+            SmallMaterialServerCapacityKg = Clamp(SmallMaterialServerCapacityKg, 1f, 100000000f);
+            MediumMaterialServerCapacityKg = Clamp(MediumMaterialServerCapacityKg, 1f, 100000000f);
+            LargeMaterialServerCapacityKg = Clamp(LargeMaterialServerCapacityKg, 1f, 100000000f);
             ServerCapacityMultiplier = Clamp(ServerCapacityMultiplier, 0.1f, 100f);
             PortCapacityMultiplier = Clamp(PortCapacityMultiplier, 0.1f, 100f);
             PowerPortCapacityMultiplier = Clamp(PowerPortCapacityMultiplier, 0.1f, 100f);

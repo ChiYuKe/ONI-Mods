@@ -54,4 +54,7 @@
     <Compile Include="..\StorageNetwork\UI\Panel\CategorySummary\StorageNetworkCategorySummaryTrendSampler.cs" Link="StorageNetworkCategorySummaryTrendSampler.cs" />
     <Compile Include="..\StorageNetwork\UI\Panel\Enrollable\StorageNetworkEnrollableWindowSignature.cs" Link="StorageNetworkEnrollableWindowSignature.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../StorageNetwork/Buildings/Infrastructure/StorageNetworkMaterialServerCapacity.cs" Link="StorageNetworkMaterialServerCapacity.cs" />
+  </ItemGroup>
 </Project>
