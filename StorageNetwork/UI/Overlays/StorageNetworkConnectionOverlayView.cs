@@ -20,6 +20,8 @@ namespace StorageNetwork.UI.Overlays
         private Canvas canvas;
         private StorageNetworkConnectionOverlayGraphic graphic;
         private bool active;
+        private bool filterIntoNetwork;
+        private bool filterOutOfNetwork;
         private float refreshTimer;
 
         public StorageNetworkConnectionOverlayView(Color outputConnectionColor)
@@ -78,6 +80,8 @@ namespace StorageNetwork.UI.Overlays
         public void Reset()
         {
             active = false;
+            filterIntoNetwork = false;
+            filterOutOfNetwork = false;
             connections.Clear();
             arrows.Clear();
             highlights.Clear();
@@ -93,6 +97,28 @@ namespace StorageNetwork.UI.Overlays
             canvas = null;
             graphic = null;
             refreshTimer = 0f;
+        }
+
+        public bool IsDirectionFilterEnabled(StorageNetworkConnectionFlow flow)
+        {
+            return flow == StorageNetworkConnectionFlow.IntoNetwork ? filterIntoNetwork : filterOutOfNetwork;
+        }
+
+        public void SetDirectionFilter(StorageNetworkConnectionFlow flow, bool enabled)
+        {
+            if (flow == StorageNetworkConnectionFlow.IntoNetwork)
+            {
+                filterIntoNetwork = enabled;
+            }
+            else
+            {
+                filterOutOfNetwork = enabled;
+            }
+        }
+
+        private bool MatchesDirectionFilter(StorageNetworkConnectionFlow flow)
+        {
+            return filterIntoNetwork == filterOutOfNetwork || IsDirectionFilterEnabled(flow);
         }
 
         private bool EnsureCreated()
@@ -146,7 +172,7 @@ namespace StorageNetwork.UI.Overlays
             for (int i = 0; i < connections.Count; i++)
             {
                 StorageNetworkConnectionLink connection = connections[i];
-                if (connection.Source == null || connection.Target == null)
+                if (!MatchesDirectionFilter(connection.Flow) || connection.Source == null || connection.Target == null)
                 {
                     continue;
                 }
@@ -229,7 +255,9 @@ namespace StorageNetwork.UI.Overlays
             for (int i = 0; i < connections.Count; i++)
             {
                 StorageNetworkConnectionLink connection = connections[i];
-                if (connection.Source == endpoint || connection.Target == endpoint)
+                if (MatchesDirectionFilter(connection.Flow) &&
+                    connection.Source != null && connection.Target != null &&
+                    (connection.Source == endpoint || connection.Target == endpoint))
                 {
                     return endpoint;
                 }

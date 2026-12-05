@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using StorageNetwork.Core;
 using UnityEngine;
+using UnityEngine.UI;
 using Loc = StorageNetwork.STRINGS;
 
 namespace StorageNetwork.UI.Overlays
@@ -19,6 +20,7 @@ namespace StorageNetwork.UI.Overlays
 
         private static readonly Color InputConnectionColor = new Color32(151, 229, 104, 255);
         private static readonly Color OutputConnectionColor = new Color32(72, 220, 255, 255);
+        private const string DirectionSwitchName = "StorageNetworkDirectionSwitch";
         private static readonly StorageNetworkConnectionOverlayView View = new StorageNetworkConnectionOverlayView(
             OutputConnectionColor);
 
@@ -74,6 +76,109 @@ namespace StorageNetwork.UI.Overlays
                         true)
                 };
             }
+        }
+
+        [HarmonyPatch(typeof(OverlayLegend), "PopulateGeneratedLegend")]
+        public static class OverlayLegendDirectionSwitchesPatch
+        {
+            public static void Postfix(OverlayLegend.OverlayInfo info, List<GameObject> ___activeUnitObjs)
+            {
+                if (info == null || info.mode != Mode || ___activeUnitObjs == null || ___activeUnitObjs.Count < 2)
+                {
+                    return;
+                }
+
+                int rowCount = ___activeUnitObjs.Count;
+                BindDirectionSwitch(___activeUnitObjs[rowCount - 2], StorageNetworkConnectionFlow.IntoNetwork, InputConnectionColor);
+                BindDirectionSwitch(___activeUnitObjs[rowCount - 1], StorageNetworkConnectionFlow.OutOfNetwork, OutputConnectionColor);
+            }
+        }
+
+        [HarmonyPatch(typeof(OverlayLegend), "RemoveActiveObjects")]
+        public static class OverlayLegendReleaseDirectionSwitchesPatch
+        {
+            public static void Prefix(List<GameObject> ___activeUnitObjs)
+            {
+                if (___activeUnitObjs == null)
+                {
+                    return;
+                }
+
+                // The game pools these rows and can reuse them in another overlay's legend.
+                foreach (GameObject row in ___activeUnitObjs)
+                {
+                    Transform switchRoot = row != null ? row.transform.Find(DirectionSwitchName) : null;
+                    if (switchRoot != null)
+                    {
+                        switchRoot.gameObject.SetActive(false);
+                    }
+                }
+            }
+        }
+
+        private static void BindDirectionSwitch(GameObject row, StorageNetworkConnectionFlow flow, Color enabledColor)
+        {
+            Transform switchRoot = row.transform.Find(DirectionSwitchName);
+            Toggle toggle = switchRoot != null ? switchRoot.GetComponent<Toggle>() : CreateDirectionSwitch(row.transform);
+            Image track = toggle.transform.Find("Track").GetComponent<Image>();
+            Image thumb = track.transform.Find("Thumb").GetComponent<Image>();
+            toggle.onValueChanged.RemoveAllListeners();
+
+            void UpdateAppearance(bool enabled)
+            {
+                track.color = enabled ? enabledColor : (Color)new Color32(80, 84, 96, 255);
+                thumb.color = enabled ? Color.white : (Color)new Color32(205, 210, 219, 255);
+                thumb.rectTransform.anchoredPosition = new Vector2(enabled ? 10f : -10f, 0f);
+            }
+
+            bool isEnabled = View.IsDirectionFilterEnabled(flow);
+            toggle.SetIsOnWithoutNotify(isEnabled);
+            UpdateAppearance(isEnabled);
+            toggle.onValueChanged.AddListener(enabled =>
+            {
+                View.SetDirectionFilter(flow, enabled);
+                UpdateAppearance(enabled);
+            });
+            toggle.gameObject.SetActive(true);
+        }
+
+        private static Toggle CreateDirectionSwitch(Transform row)
+        {
+            GameObject switchObject = new GameObject(DirectionSwitchName, typeof(RectTransform));
+            switchObject.SetActive(false);
+            RectTransform rect = (RectTransform)switchObject.transform;
+            rect.SetParent(row, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-8f, 0f);
+            rect.sizeDelta = new Vector2(44f, 20f);
+            switchObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+            Image frame = switchObject.AddComponent<Image>();
+            frame.color = new Color32(24, 27, 34, 255);
+            Image track = CreateSwitchPart("Track", rect, new Vector2(40f, 16f));
+            CreateSwitchPart("Thumb", track.rectTransform, new Vector2(16f, 12f));
+
+            Toggle toggle = switchObject.AddComponent<Toggle>();
+            toggle.targetGraphic = frame;
+            toggle.transition = Selectable.Transition.None;
+            switchObject.AddComponent<ToolTip>().SetSimpleTooltip(
+                Loc.Get(Loc.UI.STORAGE_NETWORK.CONNECTION_VIEW_FILTER_TOOLTIP));
+            return toggle;
+        }
+
+        private static Image CreateSwitchPart(string name, RectTransform parent, Vector2 size)
+        {
+            GameObject part = new GameObject(name, typeof(RectTransform));
+            RectTransform rect = (RectTransform)part.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+
+            Image image = part.AddComponent<Image>();
+            image.raycastTarget = false;
+            return image;
         }
 
         [HarmonyPatch(typeof(OverlayMenu), "InitializeToggles")]

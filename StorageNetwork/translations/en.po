@@ -2697,6 +2697,10 @@ msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_OUTPUT_LEGEND
 msgid "青色箭头表示物料或能量从储存网络流向端口、建筑。"
 msgstr "Cyan arrows show materials or power flowing from Storage Network to a port or building."
 
+msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.CONNECTION_VIEW_FILTER_TOOLTIP"
+msgid "只打开一个开关时，显示对应方向。两个都开或都关时显示全部。"
+msgstr "Turn on one switch to show only that direction. Turn both on or both off to show all connections."
+
 msgctxt "StorageNetwork.STRINGS.UI.STORAGE_NETWORK.POWER_INPUT_PORT_STORE_TITLE"
 msgid "电力入网"
 msgstr "Power Input"

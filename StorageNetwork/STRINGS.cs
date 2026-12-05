@@ -706,6 +706,7 @@ namespace StorageNetwork
                 public static LocString CONNECTION_VIEW_INPUT_LEGEND_TOOLTIP = "绿色箭头表示物料或能量从端口、建筑流入储存网络。";
                 public static LocString CONNECTION_VIEW_OUTPUT_LEGEND = "流出网络";
                 public static LocString CONNECTION_VIEW_OUTPUT_LEGEND_TOOLTIP = "青色箭头表示物料或能量从储存网络流向端口、建筑。";
+                public static LocString CONNECTION_VIEW_FILTER_TOOLTIP = "只打开一个开关时，显示对应方向。两个都开或都关时显示全部。";
                 public static LocString POWER_INPUT_PORT_STORE_TITLE = "电力入网";
                 public static LocString POWER_INPUT_PORT_STORE_ENABLED = "向网络输入";
                 public static LocString POWER_INPUT_PORT_STORE_DESC = "开启后，端口会把连接电路中的外部电力存入储存网络中的电池服务器。";
